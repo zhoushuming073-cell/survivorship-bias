@@ -26,11 +26,12 @@ An empirical and theoretical investigation of survivorship bias, ex-post asset s
 
 ## P0 · 前置研究
 
-先核查已有文献对 RQ2 的覆盖程度，再决定是否进入理论研究。当前只做文献定位与研究空白评估。
+先核查已有文献对 RQ2 的覆盖程度，再决定是否进入理论研究。当前已完成 P0 文献定位与研究空白评估，待项目负责人审核决策。
 
 - [项目统筹书](docs/P0-PLAN.md) 说明比较口径、任务顺序和验收标准。
 - [初步文献库](docs/LITERATURE_REGISTER.md) 收录 76 条待筛选记录，保留原编号以便追踪。
 - [Gemini 研究任务书](docs/GEMINI-P0.md) 提供可直接复制的提示词和四份交付文件的要求。
+- **P0 交付成果（2026-12-13）**：[最近邻逐篇对照](docs/p0/01-neighbors.md) · [检索日志](docs/p0/02-search-log.csv) · [96 篇证据矩阵](docs/p0/03-evidence.csv) · [独立决策报告](docs/p0/04-decision.md)
 
 ## Research Design
 
@@ -54,7 +55,7 @@ See **[Free Research Data Sources](docs/DATA_SOURCES.md)** for access links, res
 
 | Stage | Deliverable | Status |
 | --- | --- | --- |
-| P0 | Literature review and research-gap assessment | Planned |
+| P0 | Literature review and research-gap assessment | Completed (Pending PI review) |
 | P1 | Formal hypotheses, estimands and mathematical mechanism | Planned |
 | P2 | Reproducible Monte Carlo experiments and robustness checks | Planned |
 | P3 | Public-data exploratory validation of ex-post selection | Planned |
@@ -75,4 +76,4 @@ See **[Free Research Data Sources](docs/DATA_SOURCES.md)** for access links, res
 
 **Early-stage Research · December 2026**
 
-当前处于文献审查、研究问题界定与理论探索阶段。尚未完成系统文献定位、数据获取与质量核验，尚无确认性研究结论。
+已完成 P0 文献定位与研究空白评估（交付物见 `docs/p0/`），待项目负责人审核决策。尚未启动模拟实验、数据获取或实证检验，尚无确认性研究结论。
