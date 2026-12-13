@@ -1,0 +1,45 @@
+{
+  "dataset": "Kenneth French Data Library — 49 Industry Portfolios (Monthly)",
+  "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_CSV.zip",
+  "download_mode": "cached_local_raw",
+  "recorded_at_utc": "2026-12-13T15:12:09.345924+00:00",
+  "archive_filename": "49_Industry_Portfolios_CSV.zip",
+  "archive_size_bytes": 490180,
+  "archive_sha256": "13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e",
+  "inner_csv_filename": "49_Industry_Portfolios.csv",
+  "inner_csv_sha256": "cea1fdaed028c26c799e24ca70c55bbc8417567bc8b75594b35143b559701637",
+  "units_raw": "percent per month (e.g., 1.23 means +1.23%)",
+  "units_cleaned": "decimal simple return per month (raw / 100.0)",
+  "missing_codes_rule": "Values <= -99.0 in raw percent units (-99.99, -999) recoded as NaN",
+  "license_and_redistribution": "Freely downloadable for academic research from Kenneth R. French Data Library (Dartmouth Tuck). Raw archives are kept in gitignored data/raw/ and not redistributed in the repository; re-run `python3 -m src.fetch_kf49 --config configs/exp_empirical_kf49.yaml` to reproduce.",
+  "vw_monthly": {
+    "n_industries": 49,
+    "raw_start": "1926-07",
+    "raw_end": "2026-10",
+    "raw_months": 1204,
+    "continuous_balanced_start": "1969-07",
+    "continuous_balanced_months": 688,
+    "industries_with_early_missing": 9,
+    "latest_missing_dates_sample": {
+      "Hlth": "1969-06",
+      "Softw": "1965-06",
+      "Soda": "1963-06",
+      "FabPr": "1963-06",
+      "Guns": "1963-06",
+      "Gold": "1963-06",
+      "Rubbr": "1944-06",
+      "Paper": "1929-06",
+      "PerSv": "1927-06"
+    }
+  },
+  "ew_monthly": {
+    "n_industries": 49,
+    "raw_start": "1926-07",
+    "raw_end": "2026-10",
+    "raw_months": 1204,
+    "continuous_balanced_start": "1969-07",
+    "continuous_balanced_months": 688,
+    "industries_with_early_missing": 9
+  },
+  "header_preview": "This file was created using the 202610 CRSP database.\nIt contains value- and equal-weighted returns for 49 industry portfolios.\n\nThe portfolios are constructed at the end of June.\n\nThe annual returns are from January to December.\n\nMissing data are indicated by -99.99 or -999."
+}

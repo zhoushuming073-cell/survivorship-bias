@@ -1,0 +1,84 @@
+{
+  "timestamp_utc": "2026-12-13T15:14:46.163352+00:00",
+  "git_sha": "d8353e4",
+  "config_file": "configs/exp_main_v1.yaml",
+  "stages_run": [
+    "e4",
+    "rep",
+    "stress"
+  ],
+  "config": {
+    "version": "1.0-main",
+    "seed_main": 20261213,
+    "seed_replication": 20261299,
+    "output_dir": "results",
+    "n_rep_e1": 20000,
+    "n_rep_e2": 12000,
+    "n_rep_e3": 15000,
+    "n_rep_e4": 8000,
+    "n_rep_stress": 6000,
+    "e1_N": 30,
+    "e1_K_list": [
+      2,
+      6,
+      15,
+      24,
+      30
+    ],
+    "e1_sigma_mu_list": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.08,
+      0.12
+    ],
+    "e1_sigma": 0.05,
+    "e3_N": 100,
+    "e3_K_list": [
+      2,
+      3,
+      5,
+      8,
+      10,
+      15,
+      20,
+      30,
+      50,
+      70,
+      85,
+      95,
+      100
+    ],
+    "e4_N": 50,
+    "e4_K_list": [
+      5,
+      10,
+      25
+    ],
+    "e4_T_list": [
+      12,
+      36,
+      60
+    ],
+    "e4_L_list": [
+      1,
+      3,
+      6
+    ]
+  },
+  "elapsed_seconds": 158.01,
+  "row_counts": {
+    "e1": 210,
+    "e1b": 30,
+    "e1c": 18,
+    "e2": 156,
+    "e3": 169,
+    "e4_strategies": 540,
+    "e4_reversals": 594,
+    "stress": 96,
+    "seed_rep": 11
+  },
+  "e1_theory_tol_pass_rate": 1.0
+}
