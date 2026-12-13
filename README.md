@@ -24,6 +24,14 @@ An empirical and theoretical investigation of survivorship bias, ex-post asset s
 
 这些问题属于候选假说，不宣称原创性已确认或存在显著效应。
 
+## P0 · 前置研究
+
+先核查已有文献对 RQ2 的覆盖程度，再决定是否进入理论研究。当前只做文献定位与研究空白评估。
+
+- [项目统筹书](docs/P0-PLAN.md) 说明比较口径、任务顺序和验收标准。
+- [初步文献库](docs/LITERATURE_REGISTER.md) 收录 76 条待筛选记录，保留原编号以便追踪。
+- [Gemini 研究任务书](docs/GEMINI-P0.md) 提供可直接复制的提示词和四份交付文件的要求。
+
 ## Research Design
 
 严格区分三个概念：
