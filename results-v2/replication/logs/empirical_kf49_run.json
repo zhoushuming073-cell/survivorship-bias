@@ -1,0 +1,12 @@
+{
+  "timestamp_utc": "2026-12-14T02:59:29.187512+00:00",
+  "elapsed_seconds": 340.18,
+  "vw_balanced_span": "1969-07..2026-10 (688 mos)",
+  "ew_balanced_span": "1969-07..2026-10 (688 mos)",
+  "row_counts": {
+    "main_and_sensitivity": 1080,
+    "rank_reversals": 768,
+    "formation_vs_expost_oos": 140,
+    "rq4_audit": 6
+  }
+}

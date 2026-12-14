@@ -15,6 +15,50 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.finite_n_exact import classify_ordered_k_sign_changes
+
+
+def verify_e3_grouped_ordered_k(
+    df_e3: pd.DataFrame,
+    require_sorted_input: bool = True,
+    tol: float = 1e-12,
+    z_mult: float = 1.96,
+) -> list[dict]:
+    """
+    WP-C.5 upgraded E3 verifier:
+      - Groups strictly by (experiment, N, T, L, p_star, m_star, sigma, strategy).
+      - Rejects missing/NaN D_mean or D_se, duplicate K, or out-of-order K (when require_sorted_input=True).
+      - Excludes structural zero at K == N from internal crossing counts.
+      - Respects uncertainty (CI crossing zero -> indeterminate, not spurious crossing).
+    """
+    group_cols = ["experiment", "N", "T", "L", "p_star", "m_star", "sigma", "strategy"]
+    missing_cols = [c for c in group_cols + ["K", "D_mean", "D_se"] if c not in df_e3.columns]
+    if missing_cols:
+        raise ValueError(f"Missing required E3 columns: {missing_cols}")
+    if df_e3[["K", "D_mean", "D_se"]].isna().any().any():
+        raise ValueError("Missing/NaN values detected in E3 K, D_mean, or D_se!")
+
+    results = []
+    for keys, grp in df_e3.groupby(group_cols, sort=False):
+        if not require_sorted_input:
+            grp = grp.sort_values("K")
+        k_vals = grp["K"].to_numpy(dtype=int)
+        d_vals = grp["D_mean"].to_numpy(dtype=float)
+        se_vals = grp["D_se"].to_numpy(dtype=float)
+        N_val = int(keys[1])
+        cl = classify_ordered_k_sign_changes(k_vals, d_vals, N=N_val, tol=tol, se=se_vals, z_mult=z_mult)
+        if not cl["endpoint_zero_ok"]:
+            raise ValueError(f"Non-zero structural endpoint at K=N for group {keys}")
+        rec = dict(zip(group_cols, keys))
+        rec.update({
+            "regime": cl["regime"],
+            "n_internal_crossings": cl["n_internal_crossings"],
+            "indeterminate_ks": cl["indeterminate_ks"],
+            "brackets": cl["brackets"],
+        })
+        results.append(rec)
+    return results
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -66,12 +110,14 @@ def main() -> None:
     assert (df_e2[df_e2["strategy"] == "L-MOM"]["D_mean"] < 0).all(), "E2 L-MOM violated < 0!"
     assert (df_e2[df_e2["strategy"] == "IVOL"]["D_mean"] < 0).all(), "E2 IVOL violated < 0!"
 
-    # Theorem 5 check: E3 superstar mixture has BOTH negative (small K) and positive (intermediate K) cells
+    # Upgraded WP-C.5 Theorem 5 check: grouped by (experiment, N, T, L, p_star, m_star, sigma, strategy)
+    # and strictly ordered K, excluding K=N structural zero!
     df_e3 = pd.read_csv(tdir / "mc_e3_superstar_phase.csv")
-    e3_t2_lm = df_e3[(df_e3["T"] == 2) & (df_e3["strategy"] == "L-MOM")]
-    assert (e3_t2_lm["D_mean"] < 0).any() and (e3_t2_lm["D_mean"] > 0).any(), "E3 missing sign change!"
+    e3_summary = verify_e3_grouped_ordered_k(df_e3)
+    t2_lm = [r for r in e3_summary if r["T"] == 2 and r["strategy"] == "L-MOM"]
+    assert len(t2_lm) == 1 and t2_lm[0]["n_internal_crossings"] == 2, f"E3 T=2 L-MOM expected 2 internal crossings: {t2_lm}"
     assert np.max(np.abs(df_e3[df_e3["K"] == df_e3["N"]]["D_mean"])) < 1e-13, "E3 K=N non-zero!"
-    print(f"[OK] MC tables verified (E1 theory pass rate={pass_rate:.1%})")
+    print(f"[OK] MC tables verified (E1 theory pass rate={pass_rate:.1%}; E3 grouped ordered-K groups={len(e3_summary)})")
 
     # 3. Empirical KF49 tables & manifest (always required for results/, and checked when manifest exists in smoke)
     check_emp = (args.results_dir == "results") or (res / "data_manifest.json").exists()

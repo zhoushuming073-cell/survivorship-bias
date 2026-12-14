@@ -1,0 +1,7 @@
+data_source,access_tier,pit_historical_universe,delisting_and_liquidation_returns,identifier_continuity,license_redistribution,usable_for_RQ4_real_survivorship
+Yahoo Finance / yfinance,Free (Unofficial),缺失（仅现存代码列表，无完整历史在市总体）,缺失（退市股票多被移除或缺失场外退市结算价）,弱（Ticker 复用/变更，无永久证券主键如 PERMNO）,禁止商业再分发与镜像打包,否（仅适合探索演示，不可宣称无幸存者偏差）
+Alpaca Market Data API (Free Tier),Free Account,不完整（历史覆盖短且不保证全部退市证券）,缺失（无退市代码与 OTC 清算回报）,弱（Ticker 为主，历史更名/并购映射不完整）,受 API 协议限制，不可再分发原始行情,否
+SEC EDGAR / API,Free Public,部分可核验申报实体（CIK），但非可直接交易的交易所上市总体表,无日/月交易价格与分红拆股总回报序列,强（CIK + Accession Number）,公开监管记录，须遵守 Fair Access 限速,否（仅可作公司事件与身份辅助核验，无法独立构建回报面板）
+Kenneth French Data Library (49 Industries),Free Academic,聚合行业组合（底层已由作者基于 CRSP 构造，无个股明细）,不适用（无个股退市记录；仅 49 个固定行业持续存在）,强（固定 49 行业代码，1969-07 起完全平衡）,学术免费下载，建议脚本在线获取而不直接打包再分发,否（仅适用于 P3 事后选择机制验证，绝不可冒充真实个股幸存者偏差）
+Open Source Asset Pricing (Chen & Zimmermann 2022),Free Academic,仅提供已计算因子组合与信号值，不含底层 CRSP 个股价格与在市标志,不提供原始 CRSP 退市收益底表,衍生数据（依赖机构 CRSP/Compustat 重跑原始代码）,开源代码/衍生信号可用，禁止再分发受许可 CRSP 底表,否（无机构 CRSP 时无法自建个股级事后池 vs PIT 总体四格对照）
+CRSP US Stock + Mutual Fund Database (via WRDS),Commercial / Institutional Subscription,完整（NYSE/AMEX/Nasdaq 1926+ 全历史上市与退市股票；公募基金 1962+）,完整（含 DLRET/DLSTCD，须记录 SIZ vs CIZ 2025 版本差异 [N012] 与缺失新基金 [L018]）,强（PERMNO / CRSP_FUNDNO 永久主键）,严格商业许可，严禁上传原始数据至公开仓库,是（RQ4 唯一可信学术级前提；本轮无机构订阅故明确暂缓）

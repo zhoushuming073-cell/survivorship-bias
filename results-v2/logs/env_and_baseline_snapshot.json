@@ -1,0 +1,118 @@
+{
+  "recorded_at_utc": "2026-12-14T02:41:54.669574+00:00",
+  "git_head": "94f69daff54e07297ae0725b4c7aa5952957f21a",
+  "git_branch": "research/finite-sample-audit",
+  "git_origin_main_sha": "c0dccf91eece1292c36d50806e92435b8fb0b438",
+  "git_pr2_baseline_sha": "94f69daff54e07297ae0725b4c7aa5952957f21a",
+  "git_pr1_p0_sha": "574fbb0c82272611f4e8fac5359f8b3f6168e476",
+  "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "python": "3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]",
+  "cpu_count": "2",
+  "cpu_model": "Model name:                              Intel(R) Xeon(R) CPU @ 2.30GHz",
+  "mem_info": "total        used        free      shared  buff/cache   available\nMem:           7.8Gi       946Mi       6.9Gi       2.8Mi       230Mi       6.8Gi",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "yaml": "6.0.4",
+    "pytest": "9.2.0",
+    "mpmath": "1.4.1",
+    "weasyprint": "70.0"
+  },
+  "baseline_results_count": 23,
+  "baseline_results_sha256": {
+    "results/data_manifest.json": {
+      "bytes": 2215,
+      "sha256": "17f9a88ed215908bd49357ee3c82c4b1afdcb8d3e6ca46eee3aef78c3b621e0d"
+    },
+    "results/figures/fig1_theory_vs_mc_refutation.png": {
+      "bytes": 253270,
+      "sha256": "a9bfb7f1c5afa48c1dfdf8c1a4e22c3ef1b158c27cff1690225e4b7bdcfe25f8"
+    },
+    "results/figures/fig2_heteroskedastic_impossibility.png": {
+      "bytes": 201261,
+      "sha256": "440dcc19fa8ad56ed1c958d4fd75315c99ee6c7c7e02bd970011020052c2acc7"
+    },
+    "results/figures/fig3_superstar_double_crossing.png": {
+      "bytes": 256225,
+      "sha256": "b42656adb2c60115a86bd4e83535c97ca0058c369e0397cb06d34e5500c93c75"
+    },
+    "results/figures/fig4_nonmirrored_rank_reversals.png": {
+      "bytes": 143320,
+      "sha256": "8f8adcb7c4b349810922d80ad0c51c9144d80108c55ddae55efaf90b98d0c115"
+    },
+    "results/figures/fig5_stress_tests_overview.png": {
+      "bytes": 193181,
+      "sha256": "b013438912d0f6531b2880388d223202007206dec9be6aaa4be8ee4930000ba0"
+    },
+    "results/figures/fig6_empirical_kf49.png": {
+      "bytes": 171553,
+      "sha256": "557f9a062c68bc319c74a0e53dcb844a09e0b622a38c2eec40bac8ea379dc5ce"
+    },
+    "results/logs/empirical_kf49_run.json": {
+      "bytes": 329,
+      "sha256": "63594ad30a816528f48733601f17cb126ba13f6de5e02a469b74f14c9b513237"
+    },
+    "results/logs/mc_run_1.0-main.json": {
+      "bytes": 1256,
+      "sha256": "78df9acd53653ec04e5f5c96291755d0adcdfb1830ae4ef4aec7c8c8f5177884"
+    },
+    "results/tables/emp_kf49_formation_vs_expost_oos.csv": {
+      "bytes": 53975,
+      "sha256": "84c694e6830a84fddc95f60f2db9f0ba045b5eb6784e320c23d85267479625e1"
+    },
+    "results/tables/emp_kf49_main_and_sensitivity.csv": {
+      "bytes": 502180,
+      "sha256": "e56e402b0e6d0dab755d3a98a328852c53181217962485fe7d3b52b880d00694"
+    },
+    "results/tables/emp_kf49_rank_reversals.csv": {
+      "bytes": 83348,
+      "sha256": "6e5c35d4068caf65c84bd706ad1268a5597b539118d6a9a450a6e3af7a7959d2"
+    },
+    "results/tables/mc_e1_twoperiod_theory.csv": {
+      "bytes": 91310,
+      "sha256": "47cd91988ab64b63069bb9360fedf8c91c919cd5733659a06fa5500cb7c1e754"
+    },
+    "results/tables/mc_e1b_fixed_threshold.csv": {
+      "bytes": 11164,
+      "sha256": "eef08d5771c9c9a3e7a001ded0da8e3d4cd5410325adce039916e7ea8b256165"
+    },
+    "results/tables/mc_e1c_logconcave_drifts.csv": {
+      "bytes": 7615,
+      "sha256": "2614cd102fb9f6368b2bf2e0b4ea4efac336238c7a2496181b18b253c0372989"
+    },
+    "results/tables/mc_e2_heteroskedastic.csv": {
+      "bytes": 80524,
+      "sha256": "c613475ba9f3ff62ddc7a470a0fc41a4b02117b521c0a9705560a50eb57ced99"
+    },
+    "results/tables/mc_e3_superstar_phase.csv": {
+      "bytes": 80495,
+      "sha256": "02afdf294a1c997240339ccc937c4b2f30a961bdd537988e0358a04756599f16"
+    },
+    "results/tables/mc_e4_multiperiod_strategies.csv": {
+      "bytes": 214604,
+      "sha256": "37534f60c873bc732be716e9bdd1a1d8aaa12e75204598469679b21dcfdf12b7"
+    },
+    "results/tables/mc_e4_rank_reversals.csv": {
+      "bytes": 124011,
+      "sha256": "638e8eb4ac7fcdaa1bcc6d361d5c5c0ff40e5a670d782aba8dc8e3eb27e073be"
+    },
+    "results/tables/mc_e5_independent_seed_check.csv": {
+      "bytes": 4585,
+      "sha256": "f7580e6d537c1ffbe47daef0aac51c245ee41316129c96ee637d034e34a0db44"
+    },
+    "results/tables/mc_failed_p0_conjecture_p1mfp.csv": {
+      "bytes": 962,
+      "sha256": "c9b6ed0afe702c0524a31c8f7afa51f076670afcdbd4017cc40c57df8c0fbc5f"
+    },
+    "results/tables/mc_stress_all.csv": {
+      "bytes": 38932,
+      "sha256": "fddfba54140f4cb7ac0e889e42048584947ea0a49572d8174dbefe8f9c5d02e6"
+    },
+    "results/tables/rq4_data_feasibility_audit.csv": {
+      "bytes": 2422,
+      "sha256": "1c4ca297acbb4c11ca1396fd2db6de72af37d26b333d208ab94ed23f042a429d"
+    }
+  }
+}

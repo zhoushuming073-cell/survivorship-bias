@@ -4,6 +4,8 @@ __pycache__/
 data/raw/
 data/processed/
 *.pdf
+!paper/manuscript.pdf
 *.zip
 .DS_Store
 results_smoke/
+results-v2_smoke/
