@@ -1,0 +1,25 @@
+version: "1.0-empirical-kf49-smoke"
+seed: 20261213
+kf49_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_CSV.zip"
+raw_dir: "data/raw"
+processed_dir: "data/processed"
+output_dir: "results_smoke"
+n_random_draws: 100
+K_list: [5, 10, 25, 49]
+L_list: [3, 6]
+tc_bps_list: [0.0, 10.0]
+subperiods:
+  - name: "Full_Balanced"
+    start: "1969-07"
+    end: "2026-12"
+  - name: "Sub2_1997_Latest"
+    start: "1997-01"
+    end: "2026-12"
+formation_eval_split:
+  formation_start: "1969-07"
+  formation_end: "1996-12"
+  eval_start: "1997-01"
+  eval_end: "2026-12"
+nw_lags: 6
+block_boot_len: 12
+block_boot_n: 200

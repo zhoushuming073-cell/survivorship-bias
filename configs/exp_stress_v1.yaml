@@ -1,0 +1,25 @@
+version: "1.0-stress"
+description: "Exploratory Stress Tests S1-S5 parameters (executed inside src/run_mc.py and stored separately in results/tables/mc_stress_all.csv)"
+seed_main: 20261213
+seed_replication: 20261299
+output_dir: "results"
+n_rep_stress: 6000
+panel:
+  N: 40
+  K: 8
+  T: 24
+  L: 3
+  mu0: 0.005
+  sigma_mu: 0.015
+  sigma: 0.05
+scenarios:
+  - group: "S1_CommonFactor"
+    variants: ["Homogeneous_beta_1.0", "Heterogeneous_beta_sd0.4"]
+  - group: "S2_NonGaussian"
+    variants: ["Student_t_df5_sum", "Student_t_df3_sum", "LogNormal_Bounded_sum"]
+  - group: "S3_CompoundVsSum"
+    variants: ["LogNormal_Bounded_compound", "Gaussian_RE_compound"]
+  - group: "S4_TransactionCosts"
+    tc_bps_list: [10.0, 30.0, 50.0]
+  - group: "S5_CorrelatedMuSigma"
+    gamma_list: [-2.0, -0.5, 0.0, 0.5, 2.0]

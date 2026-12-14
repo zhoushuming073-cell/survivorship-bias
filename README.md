@@ -1,78 +1,103 @@
-# Survivorship Bias Research
+# Survivorship Bias & Ex-Post Selection Research
 
-**幸存者偏差与量化投资策略的有效性研究**
+**幸存者偏差、事后资产筛选与量化投资策略的有效性研究**
 
-*Survivorship Bias and the Validity of Quantitative Investment Strategies*
+*Ex-Post Asset Selection, Survivorship Bias, and the Relative Validity of Quantitative Investment Strategies*
 
-![Status](https://img.shields.io/badge/Status-Exploratory%20Research-blue)
-![Market](https://img.shields.io/badge/Market-US%20Equities%20%26%20Funds-lightgrey)
+![Stage](https://img.shields.io/badge/Stage-P0--P3%20Completed-brightgreen)
+![Tests](https://img.shields.io/badge/Invariants%20%26%20Tests-12%2F12%20Passing-brightgreen)
+![RQ4](https://img.shields.io/badge/RQ4%20Real%20Survivorship-Data%20Audit%20Only%20(No%20CRSP)-orange)
 
-## Research Overview
+---
 
-An empirical and theoretical investigation of survivorship bias, ex-post asset selection, and their effects on quantitative strategy performance and backtesting validity.
+## 一、唯一研究主线与统一估计口径
 
-本项目从数学、统计学与金融计量经济学的角度，研究幸存者偏差及事后资产筛选对资产收益统计特征、时间依赖结构、动态配置策略绩效与回测可信度的影响。初期关注美股及基金，具体研究对象由文献与数据可行性决定。
+本项目围绕以下唯一核心问题展开系统的文献复核（P0 修订）、数学建模与定理证明（P1）、预注册蒙特卡洛模拟与压力测试（P2）以及公开金融数据验证（P3）：
 
-核心候选问题：即使动态调仓规则仅使用历史决策时点已知信息，且策略与基准使用同一资产池，事后确定资产池是否仍会扭曲策略相对基准的增量收益与策略排名？
+> **若资产池由全期收益事后选出（Ex-Post Selection），而策略调仓规则严格只使用历史可得信息，策略相对同池、同频再平衡等权基准（$1/K$）的超额收益差 $D_s$ 如何改变？在何种数学条件下影响为零、为正或为负？非镜像策略的相对排序何时发生严格翻转？**
 
-## Research Questions
+统一衡量口径（详见 [`theory/notation-and-assumptions.md`](theory/notation-and-assumptions.md) 与 [`protocol/experiment-protocol-v1.0.md`](protocol/experiment-protocol-v1.0.md)）：
+- 单池主动收益：$G_s(U) := \frac{1}{T-L}\sum_{t=L+1}^{T}\big(R_{s,t}(U) - \bar{R}_{\text{EW},t}(U)\big)$（逐期简单收益差之算术均值）；
+- 配对相对偏差：$D_s := G_s(U_{EP}) - G_s(U_{\text{ctrl}})$，每次实现完整保存四格汇总（事后池策略 $A$、事后池等权 $B$、对照池策略 $C$、对照池等权 $D$）；
+- 严格区分三类现象：相对偏差符号 $\mathrm{sign}(\mathbb{E}[D_s])$、单策略相对等权变号（$G_s(U_{EP}) \cdot G_s(U_{\text{ctrl}}) < 0$）以及两策略**严格排序翻转**（$\Delta_{12}(U_{EP}) \cdot \Delta_{12}(U_{\text{ctrl}}) < 0$，打平另列，并严格区隔机械镜像对 `L-MOM vs L-REV` 与非镜像策略对 `LO-MOM/LO-REV/LO-TOPQ/POS-MOM vs IVOL`）。
 
-- RQ1: 生存选择及事后绩效筛选分别如何改变资产收益分布、横截面结构和时间依赖结构？
-- RQ2: 策略与同池等权基准之间的相对绩效是否会受到未来信息决定的资产池影响？影响方向及成立条件是什么？
-- RQ3: 不同调仓规则、回看窗口及样本筛选机制是否产生不同方向与程度的偏差？
-- RQ4: 在具备可审计的历史总体与退出记录后，模拟机制能否在真实股票或基金数据中得到验证？
+---
 
-这些问题属于候选假说，不宣称原创性已确认或存在显著效应。
+## 二、核心交付文档导航
 
-## P0 · 前置研究
+| 交付文件 / 目录 | 内容定位 |
+|---|---|
+| [`DECISION.md`](DECISION.md) | **一页中文决策结论**：原猜想成立/证伪/未知清单、最接近已有研究、真正学术增量、最强反例、核心局限与唯一下一步建议 |
+| [`REPORT.md`](REPORT.md) | **完整中文论文式研究报告**：含摘要、文献定位、模型、定理、蒙特卡洛、Kenneth French 49 行业实证、RQ4 可行性边界及可核验参考文献（逐项标注证据类型） |
+| [`STATUS.md`](STATUS.md) | **阶段执行状态与断点恢复手册**：实际运行命令、耗时、校验通过记录、受限文献/数据缺口与快速恢复方式 |
+| [`review/`](review/) | **工作包 A（P0 修订与定向查重）**：`corrections.md`（6 项 P0 公开纠错）、`closest-equivalents.md`、`search-log-v2.csv`（28 条）、`evidence-v2.csv`（105 条） |
+| [`theory/`](theory/) | **工作包 B（数学推导与证明）**：`notation-and-assumptions.md`、`proofs.md`（引理 1–2、定理 1–5、命题 6A–6B）、`counterexamples-and-open.md`（5 个已证反例 + 4 项开放问题） |
+| [`protocol/`](protocol/) | **预注册实验协议与变更记录**：`experiment-protocol-v1.0.md`、`changelog.md`（含 `P1-MFP` 证伪与定理 4B 面板条件化发现记录） |
+| [`configs/`](configs/) | **版本化实验参数**：`exp_main_v1.yaml`、`exp_stress_v1.yaml`、`exp_empirical_kf49.yaml`、`exp_smoke.yaml`、`exp_empirical_kf49_smoke.yaml` |
+| [`src/`](src/) & [`tests/`](tests/) | **可复现研究代码与 12 项不变性/无前视/管道单元测试**（含 `theory_exact.py`, `dgp.py`, `selection.py`, `strategies.py`, `metrics.py`, `run_mc.py`, `fetch_kf49.py`, `run_empirical_kf49.py`, `plots.py`） |
+| [`results/`](results/) | **可追溯实验产出**：`tables/*.csv`（含主理论校验、多期翻转、S1–S5 压力测试、独立种子复核、失效猜想归档、KF49 实证与 RQ4 审计表）、`figures/fig1..fig6.png`、`logs/*.json`、`data_manifest.json` |
+| [`scripts/`](scripts/) | **一键复现与核验脚本**：`reproduce_all.sh`、`verify_consistency.py`、`make_archive.py` |
 
-先核查已有文献对 RQ2 的覆盖程度，再决定是否进入理论研究。当前只做文献定位与研究空白评估。
+> **版本与分支说明**：本分支（`p0-p3/research-execution`）在保留 `main` 与 PR #1（`p0/literature-review`, commit `574fbb0c82272611f4e8fac5359f8b3f6168e476`）原貌的前提下独立推进，未覆盖或合并历史提交。
 
-- [项目统筹书](docs/P0-PLAN.md) 说明比较口径、任务顺序和验收标准。
-- [初步文献库](docs/LITERATURE_REGISTER.md) 收录 76 条待筛选记录，保留原编号以便追踪。
-- [Gemini 研究任务书](docs/GEMINI-P0.md) 提供可直接复制的提示词和四份交付文件的要求。
+---
 
-## Research Design
+## 三、环境依赖与一键复现
 
-严格区分三个概念：
+### 3.1 环境安装（Python 3.12）
 
-- **Survivorship bias:** 历史样本因未来存续状态而被筛选，例如忽略已退市股票或已清算基金。
-- **Ex-post selection bias:** 使用完整样本期业绩等未来信息确定资产池，不一定涉及真实退出事件。
-- **Look-ahead bias:** 在历史决策中直接或间接使用当时不可得的信息；事后选池可构成其中一种形式。
+```bash
+pip install -r requirements.txt
+```
 
-初步实验采用具有已知数据生成机制的模拟资产，比较事前随机选择的资产池与按完整样本期收益事后筛选的等规模资产池。在两池内分别实施相同的、仅使用过去信息的动态策略及等权基准，比较策略超额收益。该设计用于隔离事后选择效应，不等同于检验真实幸存者偏差。
+核心依赖：`numpy`, `scipy`, `pandas`, `matplotlib`, `PyYAML`, `pytest`（若需中文图例清晰渲染，Linux 环境建议安装 `fonts-noto-cjk` 或 `fonts-wqy-zenhei`）。
 
-后续将考虑条件分布与时间依赖的理论推导、配对模拟、参数敏感性、历史总体重建、样本外检验及交易摩擦。具体参数和统计检验需在确认性实验前明确。
+### 3.2 运行 12 项必做不变性与无前视单元测试
 
-## Data Resources
+```bash
+PYTHONPATH=. pytest -v
+```
 
-See **[Free Research Data Sources](docs/DATA_SOURCES.md)** for access links, research applications and limitations.
+涵盖：$K=N$ 恒零校验、同池等权基准恒零校验、双随机对照零期望校验、固定池反事实未来扰动零策略前视校验、事后选池信息泄漏独立检出、定理 1–4 & 命题 6A 精确理论-模拟一致性校验、KF49 缺失码解析与 Newey-West / Holm-Bonferroni 检验。
 
-优先使用 Kenneth French Data Library、Open Source Asset Pricing、SEC EDGAR、Yahoo Finance、Alpaca、FRED 与 ALFRED。免费数据的历史总体与退出覆盖须核验；行业组合和现存资产行情不替代无幸存者偏差的证券或基金数据库。CRSP 等商业数据库仅作为后续可能的补充。
+### 3.3 缩小版端到端冒烟复现（输出至独立目录 `results_smoke/`，不覆盖 `results/`）
 
-## Roadmap
+```bash
+bash scripts/reproduce_all.sh --smoke
+```
 
-| Stage | Deliverable | Status |
-| --- | --- | --- |
-| P0 | Literature review and research-gap assessment | Planned |
-| P1 | Formal hypotheses, estimands and mathematical mechanism | Planned |
-| P2 | Reproducible Monte Carlo experiments and robustness checks | Planned |
-| P3 | Public-data exploratory validation of ex-post selection | Planned |
-| P4 | Real-market survivorship analysis with audited historical universe | Conditional on data access |
-| P5 | Research manuscript, code and replication package | Planned |
+### 3.4 完整预注册实验复现（写入 `results/`）
 
-此前对话中的初步模拟不作为本仓库已复现或已确认的结果。
+```bash
+bash scripts/reproduce_all.sh --full
+```
 
-## Research Principles
+或分步执行：
 
-- 不预设结论，不以显著性作为唯一目标；保留失败实验与反例。
-- 区分事实、理论推导、模拟证据与真实市场实证。
-- 记录历史信息集（PIT）、数据版本、代码版本、随机种子与实验配置。
-- 不将同池基准比较视为自动消除选择偏差；审查多重检验、统计依赖及经济显著性。
-- 未获许可的原始数据、API 密钥及私密数据库不得提交公开仓库。
+```bash
+# 1. 预注册蒙特卡洛主实验 + S1-S5 压力测试 + 独立种子复核
+PYTHONPATH=. python3 -m src.run_mc --config configs/exp_main_v1.yaml
 
-## Project Status
+# 2. Kenneth French 49 行业官方数据在线获取、SHA-256 校验与实证分析
+PYTHONPATH=. python3 -m src.run_empirical_kf49 --config configs/exp_empirical_kf49.yaml
 
-**Early-stage Research · December 2026**
+# 3. 生成全部 6 张论文主图
+PYTHONPATH=. python3 -m src.plots --results-dir results
 
-当前处于文献审查、研究问题界定与理论探索阶段。尚未完成系统文献定位、数据获取与质量核验，尚无确认性研究结论。
+# 4. 自动化端到端表-图-日志一致性核验
+PYTHONPATH=. python3 scripts/verify_consistency.py --results-dir results
+```
+
+### 3.5 生成合规可分发压缩归档（自动排除 `data/`、原始压缩包与 PDF）
+
+```bash
+python3 scripts/make_archive.py --output survivorship-bias-p0-p3-archive.tar.gz
+```
+
+---
+
+## 四、数据许可、合规与范围边界
+
+1. **禁止再分发受限材料**：`.gitignore` 与 `scripts/make_archive.py` 严格排除 `data/raw/`、`data/processed/`、`*.pdf` 与 `*.zip`。仓库仅保存 Kenneth French 49 行业官方 URL、下载时间、CRSP 数据版本标识、SHA-256 校验和及清洗统计于 [`results/data_manifest.json`](results/data_manifest.json)；复现时由 `src/fetch_kf49.py` 自动从 Kenneth French Data Library 公开地址拉取并校验。
+2. **实证范围声明**：工作包 D 采用 Kenneth French 49 行业平衡月度组合（1969-07 至今）**仅用于检验事后选择（Ex-Post Selection）机制**，绝不冒充真实个股或公募基金幸存者偏差。
+3. **RQ4（真实股票/基金幸存者偏差）现状**：本轮未购买或连接机构级 CRSP/WRDS 商业数据库，因此对 RQ4 严格执行结构化数据可行性审计（详见 [`results/tables/rq4_data_feasibility_audit.csv`](results/tables/rq4_data_feasibility_audit.csv)），绝不使用 Yahoo Finance 等免费现存列表宣称“无幸存者偏差实证”。
