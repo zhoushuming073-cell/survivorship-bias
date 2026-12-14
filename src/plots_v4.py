@@ -417,6 +417,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate all V4 publication figures.")
     parser.add_argument("--tables-dir", type=str, default="results-v4/tables")
     parser.add_argument("--out-dir", type=str, default="results-v4/figures")
+    parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
 
     tbl_dir = Path(args.tables_dir)
@@ -425,12 +426,13 @@ def main() -> None:
 
     plot_fig1(tbl_dir, fig_dir)
     mismatches, n_nodes = plot_fig2(tbl_dir, fig_dir)
-    if mismatches != 0 or n_nodes != 45:
+    expected_ok = (mismatches == 0 and n_nodes > 0) if args.smoke else (mismatches == 0 and n_nodes == 45)
+    if not expected_ok:
         raise RuntimeError(f"Figure 2 rendered verification failed: mismatches={mismatches}, n_nodes={n_nodes}")
     plot_fig3(tbl_dir, fig_dir)
     plot_fig4(tbl_dir, fig_dir)
     plot_fig5(tbl_dir, fig_dir)
-    print(f"[Plots-V4] Generated 5 figures in {fig_dir} | Fig2 rendered check: {mismatches}/{n_nodes} mismatches (180 table pts verified).")
+    print(f"[Plots-V4] Generated 5 figures in {fig_dir} | Fig2 rendered check: {mismatches}/{n_nodes} mismatches.")
 
 
 if __name__ == "__main__":

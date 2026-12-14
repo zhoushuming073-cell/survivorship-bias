@@ -225,7 +225,7 @@ def run_b2_180_phase_recheck_vs_v3(out_dir: Path, v3_dir: Path, smoke: bool = Fa
     rows = []
     max_point_diff = 0.0
     n_points_checked = 0
-    sub_b1 = v3_b1.head(15) if smoke else v3_b1
+    sub_b1 = v3_b1[v3_b1["p"] == 0.05].head(15) if smoke else v3_b1
     for _, r in sub_b1.iterrows():
         N, p, th = int(r["N"]), float(r["p"]), float(r["theta"])
         K_arr, dv_arr, err_arr = delta_v_order_stat_all_k(N, p, th, n_quad=64, n_quad_check=96)
