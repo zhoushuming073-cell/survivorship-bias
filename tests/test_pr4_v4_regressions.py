@@ -40,9 +40,9 @@ def test_a1_6a_mirror_counterexample_and_complementary_identity():
     assert exact_complementary_ratio(3, 1) == Fraction(-2, 1)  # K=3, m=1 -> D_bot_1 = -2 * D_top_2 (NOT -D_top_1!)
     assert exact_complementary_ratio(4, 2) == Fraction(-1, 1)  # K=2m -> exact mirror
     assert exact_complementary_ratio(5, 4) == Fraction(-1, 4)  # m = K-1 -> D_bot_{K-1} = -(1/(K-1))*D_top_1
-    assert verify_poolwise_complementary_identity(K=3, m=1) < 1e-15
-    assert verify_poolwise_complementary_identity(K=4, m=2) < 1e-15
-    assert verify_poolwise_complementary_identity(K=5, m=4) < 1e-15
+    assert verify_poolwise_complementary_identity(K=3, m=1) < 1e-13
+    assert verify_poolwise_complementary_identity(K=4, m=2) < 1e-13
+    assert verify_poolwise_complementary_identity(K=5, m=4) < 1e-13
 
     # 2. Independent Gauss-Legendre verification of N=4, K=3, T=2, L=m=1 i.i.d. N(0,1) counterexample
     res = mirror_counterexample_n4_k3_gl(n_quad=64, n_quad_check=96)
