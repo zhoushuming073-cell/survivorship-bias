@@ -1,0 +1,36 @@
+# Experiment Protocol V3.0 (PR #3 Major Revision — Frozen Before V3 Execution)
+
+**Version**: `3.0-frozen`
+**Base Revision**: PR #3 commit `b445a6c2f42afc687ad469952bead053b88e1be0` (branch `research/finite-sample-audit`)
+**Review Reference**: `origin/main` commit `9b28d631cdf221faeef79218b9bb76ce4c0d4533` (`docs/reviews/pr3/REVIEW.md`, `check_pr3.py`, `checks.txt`, `docs/GEMINI-PR3-REVISION.md`)
+**Branch**: `research/pr3-major-revision`
+**Prior Artifacts Preserved Untouched**: `protocol/`, `protocol-v2/`, `theory/`, `theory-v2/`, `results/`, `results-v2/`, `paper/`
+
+## 1. Scope of V3 Revisions (Mapped 1-to-1 to R1–R6)
+
+| Workstream | Review Item | Frozen V3 Design & Acceptance Criterion |
+|---|---|---|
+| **WP-A** | R1, R3 | Withdraw universal finite-$N$ extinction claim in PR #3 Theorem 5B. Prove exact finite-$N$ high-SNR discriminant $C(N,K;p)$ via star-count conditioning and order-statistic integral (independent of `src/finite_n_exact.py`), closed-form $K=N-1$ boundary $p^*_N\in[1/3,1/2)$ with exact $O(\theta)$ tie-breaker $C_1(N,N-1;p^*_N)<0$, and closed-form $K=2$ boundary $\frac{N}{2}(1-p)^{N-2}\gtrless 1$. Fix PR #3 line 272 sign error in R3; downgrade joint $(N,\theta)$ Gamma scaling to Numerical Scaling Law + Conjecture 5C; separate standardized ratio error from explicit $\theta_{\text{crit}}$ prediction error in distinct columns/tables. |
+| **WP-B** | R2 | Exhaustively evaluate **ALL** integer $K=2,\dots,N-1$ (plus structural zero check $K=N$) across **ALL 180** `(N, p, theta)` grid points of C2 ($N\in\{30,50,100,200,500\}$, $p\in\{0.02,0.05,0.10,0.15,0.30,0.40\}$, $\theta\in\{2.5,3.5,4.0,4.5,5.657,8.0,11.0,13.856,18.0,25.0\}$ — NO partial-$K$ skipping for $N>100$). High-precision cross-check (`mpmath` 50 digits + independent dual-path integration) on all near-zero/multi-root points and on $(N=100,T=2)$, $(N=100,T=12)$, $(N=50,T=12)$. Redraw Figure 2 directly from computed discrete nodes displaying all observed sign sequences (at least 5 classes + indeterminate/other); machine-verify 0 mismatches in pytest. Run fixed-sample-size ($B=200,000$) independent MC checks on critical boundary points (eliminating adaptive-stopping CI bias). |
+| **WP-C** | R4 | Prove **Universal Theorem 6A** for ALL $T\ge 2$, ALL $L\in\{1,\dots,T-1\}$, ALL $2\le K\le N-1$, ALL $1\le m\le K-1$ via exact Gaussian conditional projection ($\beta_{T,L}=-L/(T-L)$) and explicit codimension-1 boundary-density integral for off-diagonal Hessian $H_{ik}<0$. Fix 6B threshold scaling ($m_0/T$), `vol_floor`, and tradable history ($T\ge 3, L_{\text{vol}}\ge 2$). In 6C, prove exact $K=3,m=1$ `arcsin` first-order term vs even-$K$ zero first-order symmetry; prove unconditionally non-mirrored rank reversal on common tradable dates for `IVOL vs EW` and `IVOL vs L-REV`; downgrade `IVOL vs LO-REV` under heteroskedasticity to a conditional continuity corollary. Separate D5 equal-arithmetic-mean vs equal-log-mean results cleanly without causal over-claiming on KF49. |
+| **WP-D** | R5, R6 | **R5**: Run paired CRN (common random numbers) panel bootstrap comparing fixed-$U_{EP}$ vs re-selected-$U_{EP}^*$ on the **identical resampled panels**; use exact $O(N)$ analytical uniform random-subset average for `L-MOM`/`L-REV` (zero inner pool-sampling noise); run inner $M_{\text{sub}}\in\{10,50,200\}$ convergence sweep for `LO-MOM`/`LO-REV`/`IVOL` to decompose total Tier-3 widening into true re-selection variance vs inner pool-draw noise. Add matching `compound`-selection and `IVOL` coverage calibration ($R_{\text{cal}}=150$, Clopper–Pearson exact binomial 95% CI, truth MC SE). Remove uncentered bootstrap tail-ratio $p$-value claims and Tier-1 CI conflation. **R6**: Implement unified 49-industry coordinate cross-window holdings tracking across all 60-month rolling boundaries for BOTH strategy and EW legs (decomposing exit, entry, and retain turnover), verified by 6 hand-calculable regression tests. Recompute full D4 & Table 6, reporting before-vs-after diffs, ALL configs exceeding `0.04 pp/yr`, initial-month convention, and D2 (`vol_window=3`) vs D4 (`vol_window=12`) distinction. |
+| **WP-E** | All | Produce clean Chinese Paper V3 (`paper-v3/manuscript-v3.md` + `manuscript-v3.pdf`), `RESPONSE.md`, `DECISION-V3.md`, `STATUS-V3.md`, `README-REPRODUCE-V3.md`, `audit/claims-v3.csv`, full + clean smoke verification, push `research/pr3-major-revision`, open PR #4 against `research/finite-sample-audit`. |
+
+## 2. Data Provenance & Integrity Lock (KF49)
+Original locally archived Kenneth French 49 Industry Portfolios data (identical to PR #2 & PR #3, verified via SHA-256):
+- `data/raw/49_Industry_Portfolios_CSV.zip`: `13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e` (490,180 bytes)
+- `data/processed/kf49_vw_monthly.csv`: `e28b6bd8d3a5f5c566b1c7b709aaae08990a3a25d277296805934088e6e757db` (633,491 bytes)
+- `data/processed/kf49_ew_monthly.csv`: `88451aa389d0e5f3ab687dbbee29a2fd1a7e8ea97225cd8602dc3793a861273c` (631,137 bytes)
+- Sample span: `1969-07` to `2026-10` ($T=688$ balanced monthly observations across all $N=49$ industries).
+- Explicit methodological boundary: KF49 consists of 49 surviving industry indices (not individual delisted equities); it serves strictly as an empirical real-market testbed for **ex-post winner-pool screening**, never as direct evidence of individual-stock delisting survivorship bias.
+
+## 3. Fixed Random Seeds & Computational Budgets (Full vs Smoke)
+- **WP-A/B (`src/run_phase_diagram_v3.py`)**:
+  - Deterministic quadrature: piecewise Gauss–Legendre `GL64` vs `GL96` error estimate on ALL 180 `(N, p, theta)` points and ALL integer $K=2,\dots,N-1$ (~28,800 `(N,K)` pairs).
+  - Independent dual-path cross-check (`delta_v_star_conditioned` + `mpmath` 50-digit) on all critical points, near-zero points ($|\Delta_V| < 10^{-6}$), and $(N=100,T=2)$, $(N=100,T=12)$, $(N=50,T=12)$.
+  - Fixed-sample-size independent MC (`seed=20261301`): `B=200,000` (full) / `B=20,000` (smoke) with NO adaptive stopping.
+- **WP-D (`src/run_empirical_kf49_v3.py`)**:
+  - D1 Paired CRN Bootstrap Decomposition (`seed=20261311`): `B_boot=400` (full) / `80` (smoke); exact $O(N)$ analytical random-subset control for `L-MOM`/`L-REV`; inner $M_{\text{sub}} \in \{10, 50, 200\}$ (full) / $\{10, 40\}$ (smoke) convergence sweep for `LO-MOM`/`LO-REV`/`IVOL`.
+  - D2 Coverage Calibration V3 (`seed=20261321`): `R_cal=150` (full) / `30` (smoke), `B_truth=12,000` (full) / `3,000` (smoke), `B_boot=150` (full) / `60` (smoke), `M_sub_boot=40` (full) / `15` (smoke) covering BOTH `sum` and `compound` selection AND all of `L-MOM`, `LO-MOM`, `IVOL` under both homoskedastic and heteroskedastic DGPs.
+  - D3 Unified-Coordinate Cross-Window Rolling TC (`seed=20261331`): ALL 192 configurations (2 panels $\times$ 4 selection modes $\times$ 2 $K\in\{10,15\}$ $\times$ 2 $L\in\{3,12\}$ $\times$ 3 `tc_bps` $\in\{0,10,30\}$ $\times$ 4 strategies, plus `M_ctrl=2000` full / `300` smoke) with continuous 49-industry holdings propagation across all 60-month window boundaries.
+  - D4 Lower-Bounded Lognormal Extension (`seed=20261341`): Clean separation of `Hetero_EqualArithMean` vs `Hetero_EqualLogMean` with per-strategy volatility selection and active return bias.

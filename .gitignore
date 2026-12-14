@@ -5,7 +5,9 @@ data/raw/
 data/processed/
 *.pdf
 !paper/manuscript.pdf
+!paper-v3/manuscript-v3.pdf
 *.zip
 .DS_Store
 results_smoke/
 results-v2_smoke/
+results-v3_smoke/
