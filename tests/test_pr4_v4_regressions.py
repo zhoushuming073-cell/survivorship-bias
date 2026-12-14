@@ -258,3 +258,45 @@ def test_d2_order_independent_d2_streams(tmp_path):
     for col in m2_fwd.select_dtypes("number").columns:
         assert np.array_equal(m2_fwd[col].to_numpy(), m2_rev[col].to_numpy()), f"Mismatch fwd vs rev in {col}"
         assert np.array_equal(m2_fwd[col].to_numpy(), m2_one[col].to_numpy()), f"Mismatch fwd vs single in {col}"
+
+
+# ===========================================================================
+# Part C3 & Fig 2: EP-vs-Control TC Parity (<1e-14) & Rendered Fig 2 Check
+# ===========================================================================
+def test_c3_ep_vs_ctrl_tc_parity_and_fig2_rendered_consistency(tmp_path):
+    from src.exact_bp_signals_v4 import compute_unified_rolling_tc_v4
+    from src.plots_v4 import plot_fig2
+    from src.run_empirical_kf49_v4 import _eval_ctrl_tc_exact_bp
+
+    rng = np.random.default_rng(42)
+    R_bp = rng.integers(-600, 700, size=(40, 12), dtype=np.int64)
+    p1 = np.array([0, 2, 4, 6, 8])
+    p2 = np.array([1, 2, 5, 6, 9])
+    strats = ["L-MOM", "LO-MOM", "LO-REV", "IVOL"]
+
+    for tr in ("tie_average", "index_lexicographic"):
+        ep_st = compute_unified_rolling_tc_v4(
+            R_bp, [(0, 28, p1)], L=3, vol_window=12, eval_start=12, strategies=strats, tc_bps=30.0, tie_rule=tr
+        )
+        ct_st = _eval_ctrl_tc_exact_bp(
+            R_bp, p1[None, None, :], [(0, 28)], L=3, vol_window=12, eval_start=12, strategies=strats, tc_list=[30.0], tie_rule=tr
+        )
+        ep_rl = compute_unified_rolling_tc_v4(
+            R_bp, [(0, 14, p1), (14, 28, p2)], L=3, vol_window=12, eval_start=12, strategies=strats, tc_bps=30.0, tie_rule=tr
+        )
+        ct_rl = _eval_ctrl_tc_exact_bp(
+            R_bp, np.stack([p1, p2])[None, :, :], [(0, 14), (14, 28)], L=3, vol_window=12, eval_start=12, strategies=strats, tc_list=[30.0], tie_rule=tr
+        )
+        for s in strats:
+            assert np.max(np.abs(ep_st[s]["act_net"] - ct_st[(30.0, s)][0])) < 1e-14
+            assert np.max(np.abs(ep_rl[s]["act_net"] - ct_rl[(30.0, s)][0])) < 1e-14
+            assert abs(ep_st[s]["to_strat_monthly"] - ct_st[(30.0, s)][1]) < 1e-14
+            assert abs(ep_rl[s]["to_strat_monthly"] - ct_rl[(30.0, s)][1]) < 1e-14
+
+    # Rendered Figure 2 check (all 45 p=0.05 nodes strictly inside viewport + 0 mismatches vs V3/V4!)
+    tbl_dir = ROOT / "results-v4" / "tables"
+    if (tbl_dir / "b2_180_phase_recheck_vs_v3_v4.csv").is_file():
+        mismatches, n_nodes = plot_fig2(tbl_dir, tmp_path)
+        assert mismatches == 0
+        assert n_nodes == 45
+
