@@ -1,0 +1,143 @@
+A: pytest
+36 passed, 1 warning in 7.92s
+Crossover replay
+save 2.2.3 2.3.5 {'vw_sha256': 'e28b6bd8d3a5f5c566b1c7b709aaae08990a3a25d277296805934088e6e757db', 'ew_sha256': '88451aa389d0e5f3ab687dbbee29a2fd1a7e8ea97225cd8602dc3793a861273c'}
+replay 3.1.2 2.5.5 {'vw_sha256': 'e28b6bd8d3a5f5c566b1c7b709aaae08990a3a25d277296805934088e6e757db', 'ew_sha256': '88451aa389d0e5f3ab687dbbee29a2fd1a7e8ea97225cd8602dc3793a861273c'}
+KF49_VW changed 8963 max_abs 9.974659986866641e-17
+KF49_EW changed 8893 max_abs 9.974659986866641e-17
+check_pr4.py
+reader 3.12.14 2.3.5 2.2.3 1.17.0
+raw 13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e
+B1 31320 max_abs_err 4.354205884737894e-11 point conflicts 0 pattern conflicts 0 {'-': 50, '+-': 21, '+': 18, '-+-': 38, '-+': 53}
+A1 5 root 0.3893650787 table 0.3893650786900465
+A1 10 root 0.4448232487 table 0.4448232486506225
+mirror h 0.04 top, bottom, sum -0.15899258152134604 0.19668454396884594 0.037691962447499894
+mirror h 0.02 top, bottom, sum -0.15899389053394705 0.19670695705799757 0.037713066524050515
+mirror h 0.01 top, bottom, sum -0.15899421763087554 0.19671256018093766 0.03771834255006212
+mirror h 0.005 top, bottom, sum -0.15899429939534487 0.1967139609523393 0.03771966155699444
+rank weights vs enumeration for N=3..9: match
+D1 median 1.39006928685347 by strategy {'IVOL': 1.3464445616783502, 'L-MOM': 1.5762389816902482, 'LO-MOM': 1.3941252412045038, 'LO-REV': 1.407082431885555}
+D1b M=10 {'min': 3.868184270176244, 'max': 14.020111594487842}
+KF49_VW e28b6bd8d3a5f5c566b1c7b709aaae08990a3a25d277296805934088e6e757db
+months with tied 3m signals 277 / 685
+KF49_VW LO-MOM K=5 tie-avg=1.4119067 saved=1.4672755 gap=-0.0553688
+KF49_VW LO-MOM K=10 tie-avg=1.2401813 saved=1.2375797 gap=+0.0026016
+KF49_VW LO-MOM K=15 tie-avg=1.3404264 saved=1.3531474 gap=-0.0127211
+KF49_VW LO-MOM K=25 tie-avg=1.3185304 saved=1.3175587 gap=+0.0009717
+KF49_VW LO-MOM K=35 tie-avg=1.3191325 saved=1.3176507 gap=+0.0014818
+KF49_VW LO-REV K=5 tie-avg=-1.4345329 saved=-1.4819160 gap=+0.0473831
+KF49_VW LO-REV K=10 tie-avg=-1.2401813 saved=-1.2375797 gap=-0.0026016
+KF49_VW LO-REV K=15 tie-avg=-1.3491797 saved=-1.3660696 gap=+0.0168898
+KF49_VW LO-REV K=25 tie-avg=-1.3332524 saved=-1.3225761 gap=-0.0106763
+KF49_VW LO-REV K=35 tie-avg=-1.3329240 saved=-1.3322526 gap=-0.0006714
+KF49_EW 88451aa389d0e5f3ab687dbbee29a2fd1a7e8ea97225cd8602dc3793a861273c
+months with tied 3m signals 273 / 685
+KF49_EW LO-MOM K=5 tie-avg=3.7415376 saved=3.7420816 gap=-0.0005440
+KF49_EW LO-MOM K=10 tie-avg=3.3089575 saved=3.3089876 gap=-0.0000301
+KF49_EW LO-MOM K=15 tie-avg=3.5776649 saved=3.5828081 gap=-0.0051432
+KF49_EW LO-MOM K=25 tie-avg=3.5766627 saved=3.5833974 gap=-0.0067347
+KF49_EW LO-MOM K=35 tie-avg=3.5859389 saved=3.5845659 gap=+0.0013730
+KF49_EW LO-REV K=5 tie-avg=-3.7860058 saved=-3.7828703 gap=-0.0031354
+KF49_EW LO-REV K=10 tie-avg=-3.3089575 saved=-3.3089876 gap=+0.0000301
+KF49_EW LO-REV K=15 tie-avg=-3.6487941 saved=-3.6574419 gap=+0.0086478
+KF49_EW LO-REV K=25 tie-avg=-3.6310701 saved=-3.6298354 gap=-0.0012347
+KF49_EW LO-REV K=35 tie-avg=-3.6297401 saved=-3.6262488 gap=-0.0034913
+D3 tables absolute moves >.04: PR3, PR3+boundary, V3-boundary, V3
+28 max 0.1318238606724638
+28 max 0.1253963657212009
+30 max 0.1322358807792724
+29 max 0.1258124266115982
+VW rolling K25 L3 LO-MOM -0.0380312088162969
+largest nonboundary EP residual ('KF49_VW', 'fixed_formation_pseudo_oos', np.int64(10), np.int64(3), 'LO-MOM') -0.1089234864719714
+sign flip ('KF49_EW', 'full_compound', 10, 12, 'L-MOM') -0.0005556326524442 0.0005728622006207
+comparing r4rerun
+a1_high_snr_discriminant_table.csv 54 match
+a2_scaling_vs_theta_error_table.csv 60 {'std_boundary_ratio_err_pct': 1}
+b1_exhaustive_180_phase_diagram.csv 180 match
+b1b_exhaustive_pointwise_key_slices.csv 247 match
+b1c_all_180_pointwise.csv.gz 31320 match
+b2_continuous_tangencies_and_hp_check.csv 15 {'y_tan': 2}
+b3_fixed_B_mc_critical_check.csv 10 match
+c1_universal_6a_and_6c_verification.csv 19 match
+d1_kf49_paired_bootstrap_decomp.csv 112 {'G_ep_ann_pct': 13, 'G_ctrl_ann_pct': 56, 'D_ann_pct': 56, 'cross_pool_disp_sd_ann_pct': 56, 'cross_pool_ep_pct_rank': 43, 'nw_se_ann_pct': 56, 'paired_fixed_boot_mean': 56, 'paired_fixed_boot_sd': 56, 'paired_fixed_pct95_lo': 56, 'paired_fixed_pct95_hi': 56, 'paired_resel_boot_mean': 58, 'paired_resel_boot_sd': 58, 'paired_resel_pct95_lo': 56, 'paired_resel_pct95_hi': 56, 'true_resel_vs_fixed_sd_ratio': 58, 'true_resel_vs_fixed_width_ratio': 56, 'paired_diff_sd_ann_pct': 58}
+d1b_kf49_inner_msub_convergence.csv 26 {'fixed_sd': 12, 'resel_sd': 12, 'fixed_width95': 12, 'resel_width95': 12, 'resel_vs_fixed_width_ratio': 12, 'est_inner_pool_noise_var_share_pct': 8}
+d2_coverage_calibration_v3.csv 10 {'true_D_ann_pct': 6, 'true_D_mc_se': 6, 'mean_point_est': 6, 'mean_resel_boot_center': 6, 'cov_nw': 4, 'cov_nw_cp95_lo': 4, 'cov_nw_cp95_hi': 4, 'cov_fixed_boot': 5, 'cov_fix_cp95_lo': 5, 'cov_fix_cp95_hi': 5, 'mean_width_nw': 6, 'mean_width_fixed_boot': 6, 'mean_width_resel_boot': 6, 'resel_vs_fixed_width_ratio': 6}
+d3_kf49_rolling_tc_unified_coords.csv 576 {'G_ep_ann_pct': 42, 'G_ctrl_ann_pct': 288, 'D_ann_pct': 288, 'nw_se_ann_pct': 288, 'nw_t': 288, 'TO_ep_monthly': 42, 'TO_ctrl_monthly': 288}
+d3b_rolling_tc_before_after_diff.csv 192 {'D_0bp_v3': 96, 'D_30bp_v3': 96, 'delta_30_minus_0_v3': 96, 'abs_delta_30_0_v3': 96, 'G_ep_30bp_v3_minus_pr3': 14, 'D_30bp_v3_minus_pr3': 96, 'TO_ep_30bp_v3': 14, 'exceeds_0p04_v3': 1}
+d4_lognormal_extension_v3.csv 32 match
+D1 main median 1.3831699441107586
+D2 M0_Homo_Sum L-MOM reference means -0.003281380441229 -0.003281380441229
+D2 M0_Homo_Sum LO-MOM reference means -0.0905942472098068 -0.0905942472098068
+D2 M1_Homo_Sum L-MOM reference means -0.016387443927226 -0.016387443927226
+D2 M1_Homo_Sum LO-MOM reference means -0.4421560883265238 -0.4421560883265238
+D2 M2_Hetero_Sum L-MOM reference means -0.0048159494908895 -0.0041497904660387
+D2 M2_Hetero_Sum LO-MOM reference means -0.0881262390882583 -0.0748417273085683
+D2 M2_Hetero_Sum IVOL reference means -0.2932349649254674 -0.2816350561019422
+D2 M3_Hetero_Compound L-MOM reference means -0.0024798303356018 -0.002747418280865
+D2 M3_Hetero_Compound LO-MOM reference means -0.0611783630986823 -0.0634322890962291
+D2 M3_Hetero_Compound IVOL reference means -0.4422420676962361 -0.4304965688323747
+D2 cov_nw saved vs rerun [(0.94, 0.94), (0.94, 0.94), (0.92, 0.92), (0.97, 0.97), (0.95, 0.95), (0.96, 0.94), (0.97, 0.93), (0.95, 0.95), (0.93, 0.91), (0.95, 0.92)]
+D2 cov_fixed_boot saved vs rerun [(0.96, 0.96), (0.97, 0.97), (0.96, 0.96), (0.98, 0.98), (0.97, 0.97), (0.98, 0.99), (0.98, 0.97), (0.96, 0.97), (0.97, 0.98), (0.99, 0.96)]
+D2 cov_resel_boot saved vs rerun [(1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0)]
+D3 r4rerun absolute moves >.04: PR3, PR3+boundary, V3-boundary, V3
+28 max 0.1318238606724638
+28 max 0.1253963657212009
+30 max 0.1322838540056308
+30 max 0.1258563293942619
+VW rolling K25 L3 LO-MOM -0.0400442361408428
+largest nonboundary EP residual ('KF49_VW', 'fixed_formation_pseudo_oos', np.int64(10), np.int64(3), 'LO-MOM') -0.1089234864719712
+sign flip ('KF49_EW', 'full_compound', 10, 12, 'L-MOM') -0.0005556326524443 0.0005728622006206
+threshold changed ('KF49_VW', 'rolling_formation_pseudo_oos', 25, 3, 'LO-MOM') 0.0380312088162969 0.0400442361408428
+comparing pinrerun2
+a1_high_snr_discriminant_table.csv 54 match
+a2_scaling_vs_theta_error_table.csv 60 {'std_boundary_ratio_err_pct': 1}
+b1_exhaustive_180_phase_diagram.csv 180 match
+b1b_exhaustive_pointwise_key_slices.csv 247 match
+b1c_all_180_pointwise.csv.gz 31320 match
+b2_continuous_tangencies_and_hp_check.csv 15 {'y_tan': 2}
+b3_fixed_B_mc_critical_check.csv 10 match
+c1_universal_6a_and_6c_verification.csv 19 match
+d1_kf49_paired_bootstrap_decomp.csv 112 match
+d1b_kf49_inner_msub_convergence.csv 26 match
+d2_coverage_calibration_v3.csv 10 {'true_D_ann_pct': 6, 'true_D_mc_se': 6, 'mean_point_est': 6, 'mean_resel_boot_center': 6, 'cov_nw': 4, 'cov_nw_cp95_lo': 4, 'cov_nw_cp95_hi': 4, 'cov_fixed_boot': 5, 'cov_fix_cp95_lo': 5, 'cov_fix_cp95_hi': 5, 'mean_width_nw': 6, 'mean_width_fixed_boot': 6, 'mean_width_resel_boot': 6, 'resel_vs_fixed_width_ratio': 6}
+d3_kf49_rolling_tc_unified_coords.csv 576 match
+d3b_rolling_tc_before_after_diff.csv 192 match
+d4_lognormal_extension_v3.csv 32 match
+D1 main median 1.39006928685347
+D2 M0_Homo_Sum L-MOM reference means -0.003281380441229 -0.003281380441229
+D2 M0_Homo_Sum LO-MOM reference means -0.0905942472098068 -0.0905942472098068
+D2 M1_Homo_Sum L-MOM reference means -0.016387443927226 -0.016387443927226
+D2 M1_Homo_Sum LO-MOM reference means -0.4421560883265238 -0.4421560883265238
+D2 M2_Hetero_Sum L-MOM reference means -0.0048159494908895 -0.0041497904660387
+D2 M2_Hetero_Sum LO-MOM reference means -0.0881262390882583 -0.0748417273085683
+D2 M2_Hetero_Sum IVOL reference means -0.2932349649254674 -0.2816350561019422
+D2 M3_Hetero_Compound L-MOM reference means -0.0024798303356018 -0.002747418280865
+D2 M3_Hetero_Compound LO-MOM reference means -0.0611783630986823 -0.0634322890962291
+D2 M3_Hetero_Compound IVOL reference means -0.4422420676962361 -0.4304965688323747
+D2 cov_nw saved vs rerun [(0.94, 0.94), (0.94, 0.94), (0.92, 0.92), (0.97, 0.97), (0.95, 0.95), (0.96, 0.94), (0.97, 0.93), (0.95, 0.95), (0.93, 0.91), (0.95, 0.92)]
+D2 cov_fixed_boot saved vs rerun [(0.96, 0.96), (0.97, 0.97), (0.96, 0.96), (0.98, 0.98), (0.97, 0.97), (0.98, 0.99), (0.98, 0.97), (0.96, 0.97), (0.97, 0.98), (0.99, 0.96)]
+D2 cov_resel_boot saved vs rerun [(1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 1.0)]
+D3 pinrerun2 absolute moves >.04: PR3, PR3+boundary, V3-boundary, V3
+28 max 0.1318238606724638
+28 max 0.1253963657212009
+30 max 0.1322358807792724
+29 max 0.1258124266115982
+VW rolling K25 L3 LO-MOM -0.0380312088162969
+largest nonboundary EP residual ('KF49_VW', 'fixed_formation_pseudo_oos', np.int64(10), np.int64(3), 'LO-MOM') -0.1089234864719714
+sign flip ('KF49_EW', 'full_compound', 10, 12, 'L-MOM') -0.0005556326524442 0.0005728622006207
+D3 cross absolute moves >.04: PR3, PR3+boundary, V3-boundary, V3
+28 max 0.1318238606724638
+28 max 0.1253963657212009
+30 max 0.1322838540056308
+30 max 0.1258563293942619
+VW rolling K25 L3 LO-MOM -0.0400442361408428
+largest nonboundary EP residual ('KF49_VW', 'fixed_formation_pseudo_oos', np.int64(10), np.int64(3), 'LO-MOM') -0.1089234864719712
+sign flip ('KF49_EW', 'full_compound', 10, 12, 'L-MOM') -0.0005556326524443 0.0005728622006206
+crossover vs first run d3 0.0
+crossover vs first run d3b 8.994541222939745e-16
+M2+M3 vs saved ('M2_Hetero_Sum', 'L-MOM') max abs diff 0.06638158289014096 reference mean -0.0043574478013318
+M2+M3 vs saved ('M2_Hetero_Sum', 'LO-MOM') max abs diff 0.08419903048201752 reference mean -0.0883364943767502
+M2+M3 vs saved ('M2_Hetero_Sum', 'IVOL') max abs diff 0.07336111440951465 reference mean -0.2905027729553475
+M2+M3 vs saved ('M3_Hetero_Compound', 'L-MOM') max abs diff 0.0267727778681629 reference mean -0.0025809544721524
+M2+M3 vs saved ('M3_Hetero_Compound', 'LO-MOM') max abs diff 0.0647188163482311 reference mean -0.0495386187049717
+M2+M3 vs saved ('M3_Hetero_Compound', 'IVOL') max abs diff 0.0945733939295158 reference mean -0.4355301890640564
