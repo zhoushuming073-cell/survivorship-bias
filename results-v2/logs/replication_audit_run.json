@@ -1,0 +1,97 @@
+{
+  "finished_utc": "2026-12-14T02:59:29.987228+00:00",
+  "orig_pytest_rc": 0,
+  "orig_pytest_elapsed_s": 10.36,
+  "kf49_live_matches_pr2_exact": true,
+  "kf49_pr2_sha256": "13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e",
+  "orig_mc_full_rc": 0,
+  "orig_mc_full_elapsed_s": 238.93,
+  "orig_kf49_full_rc": 0,
+  "orig_kf49_full_elapsed_s": 342.29,
+  "diff_summary": [
+    {
+      "table_name": "emp_kf49_formation_vs_expost_oos.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "emp_kf49_main_and_sensitivity.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "emp_kf49_rank_reversals.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_e1_twoperiod_theory.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_e1b_fixed_threshold.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_e1c_logconcave_drifts.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_e2_heteroskedastic.csv",
+      "verdict": "NUMERIC_CLOSE_DIFFERENCE",
+      "max_abs_diff": 8.199663170671556e-12,
+      "na_mask_mismatches": 312
+    },
+    {
+      "table_name": "mc_e3_superstar_phase.csv",
+      "verdict": "NUMERIC_CLOSE_DIFFERENCE",
+      "max_abs_diff": 1.666901339181237e-11,
+      "na_mask_mismatches": 338
+    },
+    {
+      "table_name": "mc_e4_multiperiod_strategies.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_e4_rank_reversals.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_e5_independent_seed_check.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_failed_p0_conjecture_p1mfp.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "mc_stress_all.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    },
+    {
+      "table_name": "rq4_data_feasibility_audit.csv",
+      "verdict": "EXACT_BITWISE_MATCH",
+      "max_abs_diff": 0.0,
+      "na_mask_mismatches": 0
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+slice,n_pairs_checked,n_direction_match,pct_direction_match,n_raw_p_lt_05,n_pr2_holm_lt_05,mean_D_LMOM_ann_pct,mean_D_LOMOM_ann_pct,mean_D_IVOL_ann_pct
+Full_Balanced_compound_L3_tc0_VW+EW,50,50,100.0,5,0,-0.025985438084050988,-0.6012739009451021,-0.3768603461153286
+Full_Balanced_compound_L12_tc0_VW+EW,50,44,88.0,21,5,-0.019533393865860373,-0.8804739599326243,-0.16233391150868112
+Full_Balanced_sum_L3_tc0_VW+EW,50,26,52.0,4,0,0.007528290874488868,-0.10693966749113662,-0.040224006538223236
+Full_Balanced_sum_L12_tc0_VW+EW,0,0,0.0,0,0,,,

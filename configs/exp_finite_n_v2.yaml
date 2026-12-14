@@ -1,0 +1,53 @@
+experiment_name: "finite_n_double_crossing_and_lomom_v2"
+protocol_version: "2.0"
+seed_v2_finite_n: 20261241
+
+# C.1 / C.3: Original E3 full integer grid K=2..99 (+ K=100 structural zero)
+orig_e3:
+  N: 100
+  p: 0.05
+  m: 0.20
+  sigma: 0.05
+  L: 1
+  T_list: [2, 12]
+
+# C.3: Multi-N, multi-theta, multi-p phase diagram
+phase_diagram:
+  N_list: [30, 50, 100, 200, 500]
+  p_list: [0.02, 0.05, 0.15, 0.30]
+  theta_list: [2.5, 4.0, 5.656854249492381, 10.0, 13.856406460551018, 15.0, 16.5, 20.0, 28.284271247461902]
+
+# C.4: Fixed r = N - K wide-pool extinction boundary scan
+fixed_r_boundary:
+  N_list: [30, 50, 100, 200, 500]
+  p_list: [0.02, 0.05, 0.10, 0.15]
+  r_list: [1, 2, 3, 5]
+
+# C.5: Independent-seed paired MC verification with adaptive stopping rule
+mc_wide_pool:
+  batch_size: 20000
+  B_min: 40000
+  B_max: 400000
+  rel_ci_half_tol: 0.25
+  abs_ci_half_tol_bp: 0.005
+  cases:
+    - {label: "N100_T12_orig", N: 100, T: 12, L: 1, p: 0.05, m: 0.20, sigma: 0.05, K_list: [4, 5, 15, 70, 95, 96, 97, 98, 99, 100]}
+    - {label: "N100_T2_orig", N: 100, T: 2, L: 1, p: 0.05, m: 0.20, sigma: 0.05, K_list: [6, 7, 15, 49, 50, 70, 99, 100]}
+    - {label: "N50_T12_extinct", N: 50, T: 12, L: 1, p: 0.05, m: 0.20, sigma: 0.05, K_list: [47, 48, 49, 50]}
+
+# C.6: LO-MOM / LO-TOPQ / L-MOM migration & general-K LO-m strict negativity verification
+lomom_migration:
+  B_curve: 20000
+  cases:
+    - {label: "E3_T2_m020", N: 100, T: 2, L: 1, p: 0.05, m: 0.20, sigma: 0.05, K_list: [5, 6, 7, 8, 14, 15, 16, 30, 49, 50, 51, 70, 85, 95, 96, 97, 98, 99, 100]}
+    - {label: "E3_T12_m020", N: 100, T: 12, L: 1, p: 0.05, m: 0.20, sigma: 0.05, K_list: [4, 5, 6, 14, 15, 16, 30, 50, 70, 85, 95, 96, 97, 98, 99, 100]}
+    - {label: "HighSNR_T2_m100", N: 100, T: 2, L: 1, p: 0.05, m: 1.00, sigma: 0.05, K_list: [5, 6, 15, 50, 80, 90, 95, 97, 98, 99, 100]}
+  general_k_t2_check:
+    B: 25000
+    N: 30
+    sigma: 0.05
+    K_list: [2, 3, 4, 5, 10, 15, 25]
+    drift_configs:
+      - {drift: "M0_zero", sig_mu: 0.0}
+      - {drift: "M1_gauss", sig_mu: 0.04}
+      - {drift: "M2a_exp", sig_mu: 0.04}

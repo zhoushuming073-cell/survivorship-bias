@@ -1,0 +1,18 @@
+{
+  "finished_utc": "2026-12-14T03:04:57.770848+00:00",
+  "smoke": false,
+  "elapsed_s": 222.02,
+  "seed_v2_finite_n": 20261241,
+  "row_counts": {
+    "c1": 198,
+    "c2": 180,
+    "c2b": 80,
+    "c3": 18,
+    "c4": 22,
+    "c5": 184,
+    "c6": 63
+  },
+  "mpmath_max_abs_diff": 1.3642420526593924e-12,
+  "mpmath_all_pass": true,
+  "general_k_lom_all_neg": true
+}

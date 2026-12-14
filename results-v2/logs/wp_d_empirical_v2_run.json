@@ -1,0 +1,13 @@
+{
+  "finished_utc": "2026-12-14T03:39:23.655843+00:00",
+  "stages": [
+    "d3"
+  ],
+  "smoke": false,
+  "elapsed_s": 304.62,
+  "kf49_archive_sha256": "13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e",
+  "d1_holm_audit": {},
+  "row_counts": {
+    "d3": 6
+  }
+}
