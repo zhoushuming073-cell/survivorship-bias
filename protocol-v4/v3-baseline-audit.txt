@@ -1,0 +1,19 @@
+V3 Baseline Audit Recorded Before V4 Branch Modifications
+=========================================================
+Review reference origin/main SHA: a3d0d9699c7a6caad637bccc356255449d98d4c9
+PR #4 baseline HEAD SHA:          56b95758e3ac54b6c011bddc80c05cca8ec0ccde
+Environment:                      Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, SciPy 1.18.1
+
+Baseline verification run on untouched 56b9575:
+1. `git show origin/main:docs/reviews/pr4/check_pr4.py | python3 -` -> rc=0
+   - raw zip SHA-256: 13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e
+   - KF49_VW SHA-256: e28b6bd8d3a5f5c566b1c7b709aaae08990a3a25d277296805934088e6e757db (277/685 months tied 3m signals)
+   - KF49_EW SHA-256: 88451aa389d0e5f3ab687dbbee29a2fd1a7e8ea97225cd8602dc3793a861273c (273/685 months tied 3m signals)
+   - B1 31,320 points: max_abs_err=4.41e-11, point conflicts=0, pattern conflicts=0
+   - A1 roots: p*_5=0.3893650787 (text typo was 0.389391), p*_10=0.4448232487 (text typo was 0.444780)
+   - Mirror counterexample (N=4, K=3, T=2, L=m=1, h=0.005): top=-0.15899430, bottom=+0.19671396, sum=+0.03771966
+   - D1 median width ratio (saved): 1.390069 (L-MOM 1.5762, LO-MOM 1.3941, LO-REV 1.4071, IVOL 1.3464)
+   - D3b >0.04 pp/yr count (saved Env B): 29/192 (max 0.125812); VW rolling K=25 L=3 LO-MOM = -0.03803121
+   - Near-zero sign flip: ('KF49_EW', 'full_compound', 10, 12, 'L-MOM') -0.00055563 -> +0.00057286
+   - Largest non-boundary EP residual (V3 vs PR3): ('KF49_VW', 'fixed_formation_pseudo_oos', 10, 3, 'LO-MOM') = -0.10892349
+2. `PYTHONPATH=. pytest -v` on 56b9575: 36/36 passed (prior commit verification).

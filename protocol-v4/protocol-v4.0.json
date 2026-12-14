@@ -1,0 +1,110 @@
+{
+  "protocol_version": "4.0-frozen",
+  "base_commit_sha": "56b95758e3ac54b6c011bddc80c05cca8ec0ccde",
+  "base_branch": "research/pr3-major-revision",
+  "review_reference_main_sha": "a3d0d9699c7a6caad637bccc356255449d98d4c9",
+  "target_branch": "research/pr4-reproducible-v4",
+  "frozen_before_v4_main_runs": true,
+  "data_manifest": "protocol-v4/data-manifest-v4.json",
+  "unified_conventions": {
+    "kf49_exact_bp_scale": 10000,
+    "kf49_primary_tie_rule": "tie_average",
+    "kf49_sensitivity_tie_rule": "index_lexicographic",
+    "continuous_sim_rounding": "none_unrounded_float64",
+    "unified_vol_floor": 1e-4,
+    "initial_month_entry_tc": false,
+    "d1_d2_lookback_L": 3,
+    "d1_d2_vol_window": 3,
+    "d3_lookback_L_list": [3, 12],
+    "d3_vol_window": 12,
+    "d3_eval_start_date": "1997-01",
+    "d3_eval_end_date": "2026-10",
+    "d3_warmup_months": 12
+  },
+  "part_a_theory_verification": {
+    "seed_base": 20261401,
+    "mirror_counterexample": {
+      "N": 4,
+      "K": 3,
+      "T": 2,
+      "L": 1,
+      "m": 1,
+      "quad_method": "piecewise_gauss_legendre_64_vs_96",
+      "mc_fixed_B": 2000000
+    },
+    "universal_6a_mc_fixed_B": 50000,
+    "universal_6a_extra_cases": ["asymmetric_exp", "asymmetric_gamma", "degenerate_zero", "L_equals_T_minus_1"],
+    "prop_6c_general_km_K_list": [3, 4, 5, 6]
+  },
+  "part_b_finite_n_phase": {
+    "grid_N": [30, 50, 100, 200, 500],
+    "grid_p": [0.02, 0.05, 0.15, 0.30],
+    "grid_theta_count": 9,
+    "total_grid_points": 180,
+    "total_NK_evaluations": 31320,
+    "quad_tol_target": 1e-10,
+    "general_k_discriminant_N_list": [3, 4, 5, 10, 30, 50, 100]
+  },
+  "part_c_rolling_tc": {
+    "seed_ctrl": 20261431,
+    "M_ctrl_static": 2000,
+    "M_ctrl_rolling_sens": 2000,
+    "K_list": [10, 15, 25],
+    "L_list": [3, 12],
+    "tc_bps_list": [0.0, 10.0, 30.0],
+    "strategies": ["L-MOM", "LO-MOM", "LO-REV", "IVOL"],
+    "selection_modes": ["full_sum", "full_compound", "fixed_formation_pseudo_oos", "rolling_formation_pseudo_oos"],
+    "tie_rules_to_run": ["tie_average", "index_lexicographic"],
+    "clean_boundary_toggle_attribution": true,
+    "equal_freq_rolling_ctrl_sensitivity": true
+  },
+  "part_d_bootstrap_and_calibration": {
+    "d1_paired_bootstrap": {
+      "seed_base": 20261411,
+      "B_boot_main": 400,
+      "B_boot_bl_sens": 250,
+      "block_lens_main": [12],
+      "block_lens_k15_sens": [6, 24],
+      "K_list": [5, 10, 15, 25, 35],
+      "selection_modes": ["compound", "sum"],
+      "strategies": ["L-MOM", "LO-MOM", "LO-REV", "IVOL"],
+      "control_methods": {
+        "L-MOM": "exact_analytical_O_N",
+        "LO-MOM": "exact_analytical_hypergeometric_tie_avg",
+        "LO-REV": "exact_analytical_hypergeometric_tie_avg",
+        "IVOL": "mc_shared_inner_M100"
+      },
+      "ivol_convergence_M_list": [10, 50, 100, 200, 500],
+      "ivol_convergence_n_seeds": 5
+    },
+    "d2_coverage_calibration": {
+      "seed_base": 20261421,
+      "order_independent_seed_sequence": true,
+      "N": 49,
+      "T": 688,
+      "K": 15,
+      "L": 3,
+      "vol_window": 3,
+      "R_cal": 100,
+      "B_truth": 10000,
+      "B_boot": 100,
+      "M_ctrl_ivol_pt": 120,
+      "M_ctrl_ivol_boot": 25,
+      "scenarios": [
+        {"id": 0, "name": "M0_Homo_Sum", "sel_mode": "sum", "hetero": false, "exploratory": false, "strategies": ["L-MOM", "LO-MOM", "LO-REV"]},
+        {"id": 1, "name": "M1_Homo_Sum", "sel_mode": "sum", "hetero": false, "exploratory": false, "strategies": ["L-MOM", "LO-MOM", "LO-REV"]},
+        {"id": 2, "name": "M1c_Homo_Compound", "sel_mode": "compound", "hetero": false, "exploratory": false, "strategies": ["L-MOM", "LO-MOM", "LO-REV"]},
+        {"id": 3, "name": "M2_Hetero_Sum", "sel_mode": "sum", "hetero": true, "exploratory": false, "strategies": ["L-MOM", "LO-MOM", "LO-REV", "IVOL"]},
+        {"id": 4, "name": "M3_Hetero_Compound", "sel_mode": "compound", "hetero": true, "exploratory": false, "strategies": ["L-MOM", "LO-MOM", "LO-REV", "IVOL"]},
+        {"id": 5, "name": "M4_Exploratory_FactorAR1_Compound", "sel_mode": "compound", "hetero": true, "exploratory": true, "strategies": ["L-MOM", "LO-MOM", "IVOL"]}
+      ]
+    }
+  },
+  "acceptance_criteria": {
+    "pytest_all_pass": true,
+    "cross_env_float_perturbation_invariant_bp_signals": true,
+    "d2_order_independent_max_diff": 0.0,
+    "protocol_vs_execution_deviations": 0,
+    "fig2_node_and_rendered_consistency": true
+  }
+}
