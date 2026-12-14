@@ -1,0 +1,80 @@
+{
+  "dataset": "Kenneth French 49 Industry Portfolios (Monthly)",
+  "evidence_scope": "Surviving industry portfolios for ex-post winner-pool screening diagnostics ONLY; NOT individual delisted-stock survivorship data.",
+  "return_unit": "decimal_monthly_return_exact_1bp_grid",
+  "bp_scale_multiplier": 10000,
+  "balanced_shape": [
+    688,
+    49
+  ],
+  "balanced_start_date": "1969-07",
+  "balanced_end_date": "2026-10",
+  "columns_ordered": [
+    "Agric",
+    "Food",
+    "Soda",
+    "Beer",
+    "Smoke",
+    "Toys",
+    "Fun",
+    "Books",
+    "Hshld",
+    "Clths",
+    "Hlth",
+    "MedEq",
+    "Drugs",
+    "Chems",
+    "Rubbr",
+    "Txtls",
+    "BldMt",
+    "Cnstr",
+    "Steel",
+    "FabPr",
+    "Mach",
+    "ElcEq",
+    "Autos",
+    "Aero",
+    "Ships",
+    "Guns",
+    "Gold",
+    "Mines",
+    "Coal",
+    "Oil",
+    "Util",
+    "Telcm",
+    "PerSv",
+    "BusSv",
+    "Hardw",
+    "Softw",
+    "Chips",
+    "LabEq",
+    "Paper",
+    "Boxes",
+    "Trans",
+    "Whlsl",
+    "Rtail",
+    "Meals",
+    "Banks",
+    "Insur",
+    "RlEst",
+    "Fin",
+    "Other"
+  ],
+  "files": {
+    "raw_zip": {
+      "path": "data/raw/49_Industry_Portfolios_CSV.zip",
+      "bytes": 490180,
+      "sha256": "13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e"
+    },
+    "vw_csv": {
+      "path": "data/processed/kf49_vw_monthly.csv",
+      "bytes": 633491,
+      "sha256": "e28b6bd8d3a5f5c566b1c7b709aaae08990a3a25d277296805934088e6e757db"
+    },
+    "ew_csv": {
+      "path": "data/processed/kf49_ew_monthly.csv",
+      "bytes": 631137,
+      "sha256": "88451aa389d0e5f3ab687dbbee29a2fd1a7e8ea97225cd8602dc3793a861273c"
+    }
+  }
+}

@@ -6,8 +6,10 @@ data/processed/
 *.pdf
 !paper/manuscript.pdf
 !paper-v3/manuscript-v3.pdf
+!paper-v4/manuscript-v4.pdf
 *.zip
 .DS_Store
 results_smoke/
 results-v2_smoke/
 results-v3_smoke/
+results-v4_smoke/
