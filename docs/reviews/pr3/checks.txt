@@ -1,0 +1,36 @@
+T 2 max error in bp 8.970602038971265e-13 sign changes after K [ 6 49]
+K=98,99: [-1.15066932 -0.68596517]
+T 12 max error in bp 3.872457909892546e-12 sign changes after K [ 4 98]
+K=98,99: [ 0.02872473 -0.00783293]
+N,p 3 0.4 limit range -0.023999999999999966 -0.023999999999999966 theta=50 normalized range -0.028920909629068046 -0.028920909629068046
+N,p 4 0.4 limit range -0.06720000000000001 -0.009599999999999997 theta=50 normalized range -0.0730900954089262 -0.014197847702448663
+N,p 4 0.05 limit range 0.014170833333333334 0.038237499999999994 theta=50 normalized range 0.012969197334953527 0.0351649173719282
+N,p 50 0.05 limit range 0.0009162414965985452 0.16907078031678668 theta=50 normalized range 0.0007862224680396211 0.15306948392966102
+theta approximation N=100 17.115149398858254 vs 14.2291, relative error 0.2028272623608136
+Local tangency (y,theta) [1.33676339 4.24146995]
+N=50, T=12, min Delta_V 0.02151035346363151
+regime
+SINGLE_INTERNAL_CROSSING_NEG_TO_POS     53
+ALL_NEGATIVE                            50
+DOUBLE_INTERNAL_CROSSING_NEG_POS_NEG    38
+OTHER_[1, -1]                           21
+OTHER_[1]                               18
+Figure 2 mismatches at plotted N knots 11 of 40
+ N     theta        regime
+30  5.656854 OTHER_[1, -1]
+30 10.000000 OTHER_[1, -1]
+50 10.000000 OTHER_[1, -1]
+30 13.856406     OTHER_[1]
+50 13.856406     OTHER_[1]
+30 15.000000     OTHER_[1]
+50 15.000000     OTHER_[1]
+30 16.500000     OTHER_[1]
+50 16.500000     OTHER_[1]
+30 20.000000     OTHER_[1]
+50 20.000000     OTHER_[1]
+D4, >0.04 pp 28 192 max 0.13182386067246388 ('KF49_VW', 'rolling_formation_pseudo_oos', np.int64(10), np.int64(12), 'LO-MOM')
+D4 subset, max 0.04006025163109572
+Holm stored/grouped nonstructural/global 35 39 3
+tier2_boot_ci95_lo exclude zero 6 of 80
+tier3_ci95_lo exclude zero 0 of 80
+100/100 exact binomial 95% lower bound 0.9637833073548235
