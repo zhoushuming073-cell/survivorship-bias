@@ -120,7 +120,7 @@ def projection(s,sig,t):
 def augmented(r):
     t = r.shape[1]
     d = r[...,I]-r[...,J]
-    g = np.zeros_like(d)
+    g = np.zeros_like(d,dtype=float)
     g[:,1:] = .5*np.sign(d[:,:-1])*d[:,1:]*t/(t-1)
     return np.concatenate([r,g],axis=2)
 
