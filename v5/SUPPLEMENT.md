@@ -1,0 +1,6 @@
+# V5.0 supplemental protocol · before computation
+
+Theory suggested two additional fresh-target corrections after the initial design freeze but before any new numerical outcomes. Preserve the original 25 cells and two seed replicates, plus three **supplemental** base iid cells with h=3 at T=120,480,1920. Run the entire pipeline including the original methods on these cells. Treat all additions as exploratory.
+
+1. For iid, assess a leading plug-in leakage correction to the conditional estimator for θ_new. The issue is that plugging in the noisy standardized gap may under- or over-correct. Report signed bias, RMSE and MC uncertainty. Evaluate it only against the fresh target.
+2. Test randomized, Gaussian-noise-screened estimators at τ²=2/(T−2) and τ²=1. Independent Gaussian score perturbation η with variances τ²σ_i²/T. Select on S+η, evaluate with the conditional formula at S−η/τ², effective n=Tτ²/(1+τ²). One draw per panel. Compare against the **changed** fresh target using selection variance (1+τ²)σ_i²/T. Also report bias relative to the original hard-screen target separately as target shift, not proof of hard-screen correction. No claim about numerical stability of a boundary estimator.
