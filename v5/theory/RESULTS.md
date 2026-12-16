@@ -1,6 +1,6 @@
 # V5 mathematical appendix | Selection at the margin, and the price of unbiased evaluation
 
-**Scope.** These are new derivations for a subproblem of the [V4 manuscript, §4](../../paper-v4/manuscript-v4.md). They do not assume V4's calibration is valid outside its experiment. The proofs below are self-contained apart from elementary Gaussian facts, asymptotic probability and explicitly identified classical inequalities. For related results and what is *not* claimed to be new, see [PRIOR_ART.md](PRIOR_ART.md).
+**Scope.** These are derivations for a subproblem of the [V4 manuscript, §4](../../paper-v4/manuscript-v4.md). They do not assume V4's calibration is valid outside its experiment. The proofs below are self-contained apart from elementary Gaussian facts, asymptotic probability and explicitly identified classical inequalities. For related results and what is *not* claimed to be new, see [PRIOR_ART.md](PRIOR_ART.md).
 
 ## 1. Two experiments, not two estimators of the same thing
 
@@ -40,6 +40,8 @@ $D_{\rm RB}=\sum_j w_j(S)H_{T,j}(x_j)$ is unbiased for $\theta_T$ with variance 
 
 *Proof.* Given the full vector $S$, the conditional means of each pair's difference path are $x_j$, the residual covariance matrix is $s_j^2(I-\mathbf1\mathbf1^\top/T)$. The past $L$-period average has variance $b_{T,j}^2$ and covariance $-s_j^2/T$ with the current difference. Gaussian regression and $E[Z\mathbf1\{Z>-u\}]=\phi(u)$ give the first identity, with **no factor of one half on the density term**. The law of total variance gives the variance comparison. For the last identity put $v=s_j^2/n$, $b=b_{n,j}$. Independent Gaussian convolution yields $E\Phi(V/b)=\Phi(\Delta_j/r_j)$; integration by parts gives $E[(V-\Delta_j)\Phi(V/b)]=(v/b)E\phi(V/b)$. The subtracted term cancels this covariance exactly. This proof does not need integer $n$. $\square$
 
+**Attribution.** For equal variances and integer $n$, this kernel is exactly [Shah & Li, Theorem 4, equation (3)](https://arxiv.org/pdf/2610.08719) with the common level subtracted. It is not claimed as a new kernel.
+
 For $N=3$ let $l$ denote the remaining asset. Given $x_j=x$, the conditional scores of $i,k$ equal $c_i=\mu_i+\sigma_i^2(x-\Delta_j)/s_j^2$ and $c_k=\mu_k-\sigma_k^2(x-\Delta_j)/s_j^2$ plus the **same** centered Gaussian with variance $\sigma_i^2\sigma_k^2/(Ts_j^2)$. Thus
 
 $$
@@ -67,6 +69,8 @@ $$
 $$
 
 In particular, there is no such estimator of $\theta_{\rm new}$ or $R_T$ under hard screening. This does not ban pointwise asymptotic approximations, confidence sets, estimators biased at some parameters, or estimation with extra independent observations. It concerns an **unconditional** target even though it is related to post-selection inference.
+
+**Relationship to prior results.** The complex-likelihood and Fourier-decay method for Gaussian unbiasedness has close predecessors in [Chen et al., Appendix B.1](https://arxiv.org/pdf/2511.11862) and [Shah & Li, Appendix A](https://arxiv.org/pdf/2610.08719). The latter's two-candidate standalone problem **excludes** equality. Here a second, outer pair-ranking event changes the transform's boundary behavior; an inner-problem impossibility cannot simply be multiplied by a selection probability. The construction at equality matters. See [the formula-level comparison](PRIOR_ART.md) and [the separate unknown-variance extension for $T\ge3$](UNKNOWN_VARIANCE.md).
 
 ### 3.1 Sufficiency above the boundary
 
@@ -129,7 +133,7 @@ $$
 For pair 12, $c^2/s_{12}^2=d$. Every other pair has strictly smaller ratio: for a pair touching only 1 it is $\sigma_1^4/(\sigma_1^2+\sigma_k^2)<d$, similarly for 2, and otherwise $g_j(0)=0$. The subtracted control coefficient $1/C$ contributes no $m$ exponent. Thus
 $|\psi_\lambda(itv)|\sim c_0 t^{-2}\exp((m+L)dt^2/2)$ for a strictly positive constant $c_0$. If $m+L>T$ this violates the universal expectation bound, precisely when $\lambda<L/(T-L)$. Subtracting any purported unbiased estimator of $R_T$ from $D_T$ would estimate $\psi_0$, also impossible. $\square$
 
-**Interpretation.** The proof needs an unrestricted location family, not merely a one-parameter simulation grid. For $N=2$ the uniform-control contrast is identically zero, so excluding it is essential. Reversing the pair momentum rule negates the identities. They need not hold for other loss functions, other $K$, unknown covariance, compound screening, or serial dependence.
+**Interpretation.** The proof needs an unrestricted location family, not merely a one-parameter simulation grid. For $N=2$ the uniform-control contrast is identically zero, so excluding it is essential. Reversing the pair momentum rule negates the identities. The known-variance impossibility also rules out universal unbiasedness over families containing this submodel. For upper results one must separately consider other loss functions, other $K$, unknown covariance, compound screening, or serial dependence.
 
 ## 4. A finite confidence set without a bootstrap claim
 
@@ -249,6 +253,8 @@ Locally the chance that asset 1 drops out vanishes in both samples. The conditio
 For (3), the deterministic target lies strictly inside the two atoms for each fixed finite $h$. Freeze intervals collapse onto one atom; reselect intervals straddle the target exactly in the limit when $\alpha/2<\Phi(h+Z)<1-\alpha/2$ (the endpoints have zero probability). One may formalize this using two fixed neighborhoods separated from the target and the vanishing conditional probability outside them. The sign of $J$ does not matter. The finite experiment uses $B$ resamples and interpolated quantiles, so its exact rank probabilities need not equal this limit.
 
 For (4) use (1), $E\Phi(h+Z)=\Phi(h/\sqrt2)$ and Proposition 4. Uniform integrability follows by bounded fourth moments of each pair average, and of resample averages by Jensen and uniform marginal block sampling. In the limiting mixture write $M=\mathbf1\{\widehat h>0\}$ and $q=\Phi(\widehat h)$. Since $0<q<1$, $2M-q$ lies strictly farther from $\Phi(h)\in(0,1)$ than $M$ for either value of $M$. Multiplying the squared error by $J^2$ and averaging proves the strict MSE comparison. $\square$
+
+**Check at an exact tie.** In the same ideal experiment at $h=0$, $q$ is uniform on $(0,1)$ and $M=\mathbf1\{q>1/2\}$. The limiting MSEs of raw, replay mean and $2D_T-E^*D_T^*$ are respectively $J^2/4,J^2/12,7J^2/12$: integrate the three squared deviations from $1/2$ over $q$. Thus a better mean-square point estimate at a tie is possible even though the bootstrap law fails. These constants are not assertions about a fixed number of Monte Carlo replicates.
 
 **Boundaries of interpretation.** The case $J=0$ is not evidence of validity or failure at root-$T$ scale. The results do not certify the original V4 resampling implementation, a fixed block length, a growing cross-section, a latent unconditional population of random drifts, or an AR process. The historical applications are sensitivity checks, not tests of these Gaussian assumptions.
 
