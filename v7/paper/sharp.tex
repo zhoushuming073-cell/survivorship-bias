@@ -1,0 +1,71 @@
+\subsection{A stable two-residual construction for unknown covariance}
+Let $X,Y$ be two independent orthonormal residual contrasts, with rows of coefficients orthogonal to the vector of ones in $\R^T$. They have covariance $\s$ each and are independent of $S$. Put $X_\theta=X\cos\theta+Y\sin\theta$, $Y_\theta=X_\theta'$, $u=\sqrt{q/(Tn)}$, $e=\sqrt{1/L-1/n}$. Set
+\[
+ A_\theta=S+b_*X_\theta,\qquad U_\theta=S-uX_\theta.
+\]
+At positive slack average over uniform angle and both signs $\sigma=\pm1$ the expression
+\begin{equation}\label{arc}
+ (U_\theta-\sigma Y_\theta/(ne))^\top F(A_\theta,U_\theta+\sigma eY_\theta).
+\end{equation}
+For fixed angle and sign the three score, signal and payoff vectors are independent normals of mean $\mu$ and precisions $q,L,n-L$ respectively, by direct covariance calculation. Hence their average $W$ is unbiased. On arcs between pairwise score crossings all rankings are constant, so \eqref{arc} integrates using only sines, cosines and arc lengths.
+
+Its variance is at most $C(1+1/q)$ uniformly, despite the factor $1/e$. For the $U_\theta$ part subtract $h_{V(\mu)}(\mu)-C_0^{-1}\sum_V h_V(\mu)$. The absolute difference is bounded by a constant times
+\[
+ \norm{U_\theta-\mu}+\norm{U_\theta+\sigma eY_\theta-\mu}+\norm{A_\theta-\mu}.
+\]
+Indeed bounded weights and the optimization inequality control the first two terms. The ordered means of the pool selected at $A_\theta$ differ from the first $K$ ordered means of $\mu$ by at most $2\norm{A_\theta-\mu}_\infty$ coordinatewise, using sorting stability twice. Jensen gives squared error $O(1/n+1/L+1/q)$ for this component. For the other component pair entering and departing winners under the two signs. Their order reverses. Consequently its absolute integrand after sign averaging is bounded by
+\[
+ \frac{C}{ne}\sum_{v}|v^\top Y_\theta|
+ \ind\{|v^\top U_\theta|\le e R_v\},\qquad
+ R_v^2=(v^\top X)^2+(v^\top Y)^2.
+\]
+On each of the two monotone arcs $|(v^\top U_\theta)'|=u|v^\top Y_\theta|$, so each integral before its prefactor is bounded by $4eR_v/u$. Now $1/(nu)=\sqrt{1/n+1/q}$. This proves the assertion without a slack-dependent remainder.
+
+When $e=0$, use the circle average of $U_\theta^\top F(A_\theta,U_\theta)$ and subtract
+\begin{equation}\label{endpoint}
+ \frac{1}{2\pi u r L}\sum_v\sum_{\theta:\,v^\top U_\theta=0}
+ |v^\top Y_\theta|\sum_{V\supset\{i,j\}}a_V(A_\theta)
+ \ind\{\text{exactly } r-1\text{ members of }V\text{ exceed the tied score}\}.
+\end{equation}
+Only simple roots count. To verify, integrate the inner Gaussian density by parts independently of the screen. The inner weight jump is $v/r$ on precisely the indicated exposed ties. Its contribution is $d/(rL)$ times the density at zero weighted by the indicator and $a_V$. Replace $d$ by $(v^\top Y_\theta)^2$, independent at each fixed angle, and the point density by the box kernel of width $2\epsilon$ and mass one, using the midpoint of the two scores for the threshold. The expectation tends to this surface term by conditional normal regression and bounded convergence, since other ties have conditional probability zero. For each archive change variables on the two monotone arcs as above. One spread cancels the derivative, leaving \eqref{endpoint} in the limit, dominated by $C\sum_v R_v/(uL)$. Repeated roots are null by the continuous spread in $S$. At either root, conditional on $X,Y,v^\top S$, all nonparallel contrasts retain Gaussian variation through $S$. A parallel outer tie would require $(1+b_*/u)v^\top S=0$, also null. Thus the indicators are locally constant at the roots almost surely. This proves unbiasedness and the same variance bound since $n=L$ and $(uL)^{-2}=1/L+1/q$. This endpoint averages the leading orientation of V6 as well.
+
+At every fixed $\s$, $\E[W\mid S]=H_\s(S)$ by sufficiency and completeness. Average $W$ over $\lfloor(T-1)/2\rfloor$ disjoint orthonormal pairs. Given $S$ these blocks are independent, hence the additional variance over $H_\s$ is at most $C(1+1/q)/T$. This proves Theorem~\ref{rates}. Averaging instead over all orthonormal pairs with Haar probability gives the exact UMVU for the full unknown experiment. Indeed two residual arrays with the same Gram matrix differ by an orthogonal row transformation, by extending the isometry of their column spans. This also works with deficient rank. Invariance identifies the integral with conditioning on $S$ and the residual Gram matrix. These statistics are complete sufficient on the full cone by the full Gaussian exponential family: the natural parameters $(\s^{-1}\mu,-\s^{-1}/2)$ range over an open set, so vanishing of the Laplace transform on a neighborhood forces a centered integrable function of the statistic to vanish almost surely. The same argument at fixed covariance applies to $S$. Independent finite random frames approximate the integral. At $T=3$ the signed circle already integrates both orientations. We make no assertion about unknown covariance at $T=2$.
+
+\section{Proof of the sharp constant}
+In this section $K=2$ and $\s=I$. Denote an unordered pair by $j$, write $D_j$ for its signed contrast and $d=2$. Use $A=S+b_*Z$, $U=S-cX$ with standard normal vectors $Z,X$ independent of $S$ and $\Cov(Z,X)=\gamma I$ where $\gamma=1/(Tb_*c)$. Set
+\[
+ y_j=D_j(S)/(c\sqrt d),\quad
+ P_j(s,y)=\Pr\{V(A)=j\mid S=s,\ D_j(X)=\sqrt d\,y\}.
+\]
+Since $A,U$ are independent, applying the preceding inner integration by parts to $|D_j(U)|/2$ gives another representation of the unique known UMVU,
+\[
+ H_I(S)=\E\left[\sum_j a_j(A)|D_j(U)|/2\mid S\right]
+ -\sum_j \frac{\sqrt d}{Lc}\phi(y_j)\big(P_j(S,y_j)-p\big).
+\]
+Here $a_j$ indexes a pool. The Gaussian disintegration is valid also at $\gamma=1$, when the only forced order within the pair does not affect joint membership.
+
+The first term has variance $O(1/T)$ uniformly. Replacing $U$ by $S$ costs $O(c)$ after integration, with $c^2=O(1/T)$. For $f_j(s)=|D_j(s)|/2$, the function $\E f_{V(s+b_*Z)}(s)$ is uniformly Lipschitz. Indeed its direct derivatives are bounded a.e., and differentiating the finitely many selection probabilities gives the score $Z/b_*$ times $f_{V(s+b_*Z)}(s)-f_{V(s)}(s)$, bounded in absolute product by $C\norm Z^2$ using sorted stability. The function is locally Lipschitz before this bound as a finite sum of products. Use the independent-copy variance identity.
+
+Each subtracted term has mean $O(T^{-1/2})$ in absolute value. Distinct terms have absolute product expectation $O(1/T)$, since each pair of distinct standardized contrasts has correlation $0$ or $\pm1/2$, so its joint density is bounded on the $\sqrt T$ scale. Integrating the two Gaussian factors costs $O(c^2T)$ before the prefactors. The diagonal terms have second moment $O(1/\sqrt{Tm})$ by the same one-dimensional calculation. Thus by Cauchy--Schwarz only the diagonal second moments survive multiplication by $\sqrt{Tm}$.
+
+Take any sequence of means and pass to a subsequence where $\gamma$ converges and every mean difference scaled by $\sqrt T$ and by $1/b_*$ has an extended limit. Call $j$ close if $\alpha_j=\lim\sqrt T D_j(\mu)/\sqrt d$ is finite. Close pairs form cliques and have equal limiting means on the outer noise scale since $b_*\sqrt T\to\infty$. Changing variables to $y_j=y$ gives the scaled diagonal
+\[
+ d(T/L)^{3/2}\int\phi(y)^2\phi(c\sqrt T y-\sqrt T D_j(\mu)/\sqrt d)
+ \E[(P_j(S,y)-p)^2\mid y_j=y]\,dy .
+\]
+Nonclose pairs vanish by domination. For a close pair, conditionally at fixed $y$, $(S-\mu)/b_*\to0$ in probability by Gaussian regression. In the limiting outer contest center the pair at zero, discard infinitely lower outsiders and assign zero chance if an outsider is infinitely higher. Write $p_j(y)$ for its joint win probability when the standardized pair noise difference has law $N(\lim\gamma\, y,1-(\lim\gamma)^2)$, with the average noise and all outsiders unchanged and independent. Comparisons with outsiders remain continuous even at zero conditional difference variance. Thus by dominated convergence the scaled variance divided by $d/(2\pi\sqrt2)$ tends to
+\begin{equation}\label{contest}
+ \sum_{j\ {\rm close}} e^{-\alpha_j^2/2}
+ \E[(p_j(Y)-p)^2],\qquad Y\sim N(0,1/2).
+\end{equation}
+
+Let $u_j$ be the ordinary outer probability that the pair average beats every outsider. It bounds $p_j(y)$ since the difference is independent of the average and outsiders. Under a standard normal in place of $Y$, each integral of $p_j$ is its ordinary win probability in the same contest. These ordinary wins are disjoint, as can also be seen by taking limits of the original finite contests. The density ratio is at most $\sqrt2$, hence $\sum_j\E p_j(Y)\le\sqrt2$ over close pairs.
+
+If every $u_j\le1/2$, \eqref{contest} is bounded by $p+\sqrt2(1/2-2p)_+<(1-p)^2$, directly for $N=3$ and by expansion for $p\le1/6$. Otherwise choose a pair with $u_j=u>1/2$. Any outsider with mean at least the pair mean would beat its average with probability at least half. Thus all other close pairs avoid this pair, and number at most $B_0$. Each of their average-win events excludes the event defining $u$, and so do their ordinary wins. Consequently $u_f\le v=1-u$ for these pairs and $\sum_{f\ne j}\E p_f(Y)\le\sqrt2\,v$. For $N=3$ only the distinguished summand remains and is at most $(1-p)^2$. For $N\ge4$ the bound becomes
+\[
+ (1+B_0)p^2+u(u-2p)+\sqrt2\,v(v-2p)_+ .
+\]
+This follows from $z^2-2pz\le z(w-2p)_+$ for $0\le z\le w$. The expression is convex on $0\le v\le1/2$. Its value at $1/2$ is smaller than at zero since $(1+\sqrt2)/4<2/3\le1-2p$. This proves the upper constant on every subsequence, in particular for means approaching the supremum to $o(1/\sqrt{Tm})$.
+
+Finally take $\mu=(H,H,0,\ldots,0)$ with $H/b_*\to\infty$. The top pair wins with probability tending to one, and all $B_0$ lower pairs contribute through the uniform control with limiting weight $-p$. This attains the bound. The transfer above adds only $O(1/T)$ at identity for $q\ge1$, proving the unknown assertion by comparison with the known lower bound. \hfill$\square$
+

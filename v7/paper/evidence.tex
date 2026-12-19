@@ -1,0 +1,90 @@
+\section{Risk of a specific biased alternative}
+At $q+L=T$, omit \eqref{endpoint} but condition the remainder on the same complete statistic as the corrected estimator. Denote these procedures by $U_o,U_c$ and use $R$ for pointwise squared risk. The next comparison concerns only this particular control.
+\begin{prop}
+Fix a mean configuration with just one tied pair, at ranks $r,r+1$, and fixed positive definite $\s$. Suppose $L/T\to\beta\in(0,1)$. In either covariance experiment,
+\[
+ T[R(U_c)-R(U_o)]\longrightarrow
+ \frac{(1-\pi_1)^2d}{r^2}
+ \frac{2\beta^2-1}{2\pi\beta\sqrt{1-\beta^2}} .
+\]
+Here $d$ and $\pi_1$ refer to this inner tie. The leading sign changes at $1/\sqrt2$.
+\end{prop}
+\begin{proof}
+All other gaps are fixed. Freezing the separated ranks costs exponentially little in $L^2$ by Gaussian tails and Cauchy--Schwarz. For the correction the same conclusion follows from the root bound in \eqref{endpoint}: if $S$ and the scores at every angle lie within a sufficiently small fixed neighborhood of $\mu$, only the specified pair can cross, with fixed exposure. The complementary event requires $\norm{S-\mu}$ or $(\norm X+\norm Y)/\sqrt T$ to exceed a fixed constant. The radial envelope has polynomially bounded fourth moment. Conditioning contracts these errors.
+
+Let $Z_*=\sqrt{T/d}\,v^\top S$, $k=\sqrt{(T-L)/L}$. At known covariance, up to the negligible errors, the two scaled errors $\sqrt T(U-\Psi)$ consist of the same centered Gaussian linear term plus $(1-\pi_1)\sqrt d/r$ times $F_k(Z_*)$ for omission and $(F_k-G_k)(Z_*)$ for correction, where
+\[
+ F_k(z)=\tfrac12\E|z+k\xi|=z[\Phi(z/k)-1/2]+k\phi(z/k),
+ \qquad G_k(z)=(1+k^2)\phi(z/k)/k
+\]
+and $\xi$ is an independent standard normal. This follows by writing the tied winner as the midpoint plus half the absolute spread, then conditioning the inner score and its surface density on $S$. The linear term is orthogonal to the even functions by reflection. Gaussian integration gives
+\[
+ \E G_k^2=\frac{(1+k^2)^2}{2\pi k\sqrt{k^2+2}},\qquad
+ \E F_kG_k=\frac{k\sqrt{k^2+2}}{2\pi}.
+\]
+For the latter, weighting by $\phi(Z_*/k)$ gives a centered normal of variance $k^2/(1+k^2)$ with mass $k/\sqrt{2\pi(1+k^2)}$. Substituting into $\E(G_k^2-2F_kG_k)$ gives the result. This reduction is closely related to the scalar risk in \cite{sl} and the absolute bivariate moment in \cite{nabeya}. In the unknown experiment both raw procedures have variance $O(1/T)$ here by the preceding leading-term bound and $(uL)^{-2}=O(1/T)$. Disjoint averaging adds at most $O(T^{-2})$ above their respective conditional risks at known covariance. Conditioning further on mean and scatter can only decrease the excess, which is nonnegative by iterated conditioning.
+\end{proof}
+
+\section{Numerical falsification checks}
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{risk.pdf}
+\caption{Left: independent cross-product estimates with 1.96 Monte Carlo standard errors, $N=4$, $q=m=4$. Curves use infinite separation at each finite $T$. Dotted lines mark limiting constants. Right: cross-product RMSE estimates in six V6 designs. One frame uses the original unaveraged leading term. The conditioned values are estimates of risks of integrals.}
+\end{figure}
+
+\paragraph{Two groups versus one tie.}
+For identity covariance we used $(12,12,0,0)$, $(12,12,0,-12)$ and the zero vector, $m=4$, $q=1,4$, and five archive sizes from 64 through 16,384. Each of 30 designs used 120,000 independent means and two conditionally independent evaluations of the representation in Theorem~\ref{sharp}. Each conditional tie fixes the inner spread while keeping the pair average unchanged. A product of the two errors estimates the squared error of the conditional mean. The reference integrates over the lower of the two winning outer scores. At infinite separation the exact finite-$T$ risks for the two displayed configurations are
+\[
+ (26/36)V_T+1/(9T),\qquad (25/36)V_T+1/(8T),
+ \quad V_T=\frac{\arcsin(L/T)+L/\sqrt{T^2-L^2}}{\pi T}.
+\]
+Indeed the centered pair risk follows from the scalar kernel \cite{sl}. The two disjoint tied spreads are independent, and the linear coefficients are $(-2,-2,2,2)/12$ and $(-2,-2,1,3)/12$. At finite separation 12 the comparison is approximate. All 20 separated-design runs are within 1.79 simulation standard errors of these formulas. The limiting constants are 0.16256 and 0.15630. This numerical difference alone would be weak evidence for sharpness.
+
+\paragraph{Retained anomalies.}
+Three flat-design cross-product estimates were negative, two for the UMVU at $q=1$ and one for the plug-in. These are signed estimates of nonnegative risks. With 128 replicates on 32,768 fresh archives the first two became $2.39\cdot10^{-5}$ and $1.72\cdot10^{-6}$. Independent quadrature for the third gave $2.45\cdot10^{-9}$. A two-group bias diagnostic at $T=256,q=4$ was 3.76 standard errors from zero. On the same means the separated formula explained nearly all of it. A targeted fresh run of 1.2 million gave 1.17 standard errors. These follow-ups were chosen after inspection. No row was discarded.
+
+\paragraph{How much noise is removable?}
+For each of ten endpoint configurations use 50,000 independent archives and $H=16$ independent random orthonormal residual pairs per archive. The input is V6 Algorithm 1 with its original orientation for the leading term. The two procedures share all draws. Given the archive let the frame outputs have mean $M$ and variance $V$. The risk at $d_0$ frames is $\E(M-\Psi)^2+\E V/d_0$. The infinite-frame contribution is estimated by $(\bar W-\Psi)^2-s_W^2/H$, with unbiased within-archive sample variance $s_W^2$. We estimate uncertainty across archives, including paired differences, conditional on the reference. This estimates the risk of the exact integral without evaluating it separately on every archive.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+&One frame& UMVU & Conditioned omission & MSE gap (MCSE)\\
+\midrule
+C0&179.04&70.03&104.62&$-6041$ (97)\\
+C1&177.07&117.32&73.05&8427 (78)\\
+C2&109.61&72.02&46.17&3055 (29)\\
+C3&67.12&49.50&29.54&1578 (11)\\
+S1&88.88&62.57&31.58&2919 (21)\\
+S2&120.44&86.49&39.13&5949 (38)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three columns are RMSE in basis points. The last is corrected minus omitted after conditioning in squared basis points. V6 quadrature references were checked with 24 independently scrambled Sobol replicates of 65,536 points per stage. Replacing the reference changes the paired gap by less than 0.59 squared basis points on these runs. This is a sensitivity diagnostic, not a certified integration bound. Direct trigonometric and enumerated-pool checks agree with the algebraic implementation to within $5\cdot10^{-13}$ basis points on 2,000 simulated draws. The three-way split integral was checked separately against dense angular integration. Scripts and design vectors accompany this draft.
+
+\paragraph{Stress at the feasibility edge.}
+As an additional diagnostic, use $N=T=3$, $K=2$, $L=r=1$, $\mu=(1,0.3,0)$, $\s=\operatorname{diag}(1,1,4)$. For each slack $T-q-L$ use the same 5,000 archives with fresh target integration for that policy. Compare one independent three-way split with the full paired integral \eqref{arc}. Both use the same archive at each slack. The final row uses \eqref{endpoint}. Errors in parentheses are Monte Carlo standard errors.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Slack & Raw split MSE & Circle MSE\\
+\midrule
+$1$ & $0.590\ (0.014)$ & $0.2071\ (0.0047)$\\
+$10^{-1}$ & $5.47\ (0.14)$ & $0.4010\ (0.0072)$\\
+$10^{-3}$ & $534\ (13)$ & $0.4593\ (0.0085)$\\
+$10^{-6}$ & $541093\ (13211)$ & $0.4632\ (0.0086)$\\
+$0$ & undefined & $0.4632\ (0.0086)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The split's explosion at a fixed archive size is avoidable. At $T=3$ the residual plane is the entire residual space, so the exact signed integral is already the full unknown-covariance UMVU. The implementation enumerates all arc endpoints. Arbitrarily close to zero slack, floating point subtraction needs extra precision.
+
+\paragraph{A concrete nonvanishing lower bound.}
+For $N=3$, $K=2$, $L=r=1$, $q=T-1$ take $\mu_\pm=(1,\pm1/(2\sqrt T),0)$ and $\s=\operatorname{diag}(1,1,s^2)$. The testing overlap is $2\Phi(-1/2)$ exactly. The target gap tends to
+\[
+ [2\Phi(1/(2\sqrt{1+s^2}))-1]\,[\Phi(1/\sqrt2)-\Phi(1/\sqrt{1+s^2})].
+\]
+Indeed the first candidate is retained with probability tending to one and the remaining inclusion comparison has the displayed probability difference. The uniform control gap vanishes by continuity. For $s=2$ the limit is positive. The two-point risk lower bound is the squared gap times overlap divided by eight. At $T=262144$, direct quadrature gives $1.82\cdot10^{-5}$ for $s=2$ and $1.88\cdot10^{-9}$ for $s=1$. This example witnesses loss of uniform consistency under heterogeneous noise even without an unbiasedness constraint.
+
+\section{Scope}
+The sharp constant concerns one saturation regime and a two-member shortlist. The general results give orders with dimension-dependent constants. Neither a growing universe, serial dependence, nor realized-winner conditional risk is covered. Explicit randomized approximations retain integration error. No universal preference between corrected and omitted evaluation follows from a ten-design study. The fixed-dimensional testing results identify settings where even an optimal unbiased procedure must pay a diverging factor. They also identify when covariance sensitivity raises the benchmark risk itself.
+

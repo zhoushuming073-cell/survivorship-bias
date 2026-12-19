@@ -1,0 +1,105 @@
+\section{Risk without the unbiasedness constraint}
+Write $C$ for a finite constant which may change from line to line. We use $\phi,\Phi$ for the standard Gaussian density and distribution function. In upper bounds, $Z$ denotes a centered Gaussian with covariance $\s$.
+\subsection{Stability and an attaining procedure}
+Put $h_V(x)=x^\top w_V(x)$. Maximizing a linear payoff over the possible weights gives
+\[
+ 0\le h_V(x)-x^\top w_V(y)\le4\norm{x-y}_\infty.
+\]
+Thus the inner random payoff has variance at most $C/L$. Its expectation satisfies $\norm{\partial_x g_V}\le C$ and $\norm{\partial_\s g_V}_F\le C/\sqrt L$. Indeed differentiating its density and subtracting $h_V(x)$ inside the score expectation gives an error of root mean square $C/\sqrt L$ times scores of root mean square $O(\sqrt L)$ and $O(1)$ respectively. The direct derivative in $x$ is bounded. All differentiations hold locally by polynomial times Gaussian domination on a slightly enlarged spectral band.
+
+Put $Q=I-P$. Replacing $\s$ in ranking probabilities by $P\s P+aQ$ preserves contrasts. This matrix lies in the band and is within $\eta$ of $M_0=c_0P+aQ$. Under $M_0$ exchanging tied means at an outer cutoff leaves the inner payoff unchanged. Hence for the true covariance this exchange costs at most $C\eta/\sqrt L$. Along the segment from $x$ to $y$ each pair crosses at most once, allowing a finite chain of swaps at simultaneous or initial ties. Equivalently perturb the endpoints to realize the required ordering and take limits. Lipschitz continuity and summation give
+\begin{equation}\label{swap}
+ |g_{V(y)}(x)-g_{V(x)}(x)|\le C(\norm{x-y}+\eta/\sqrt L).
+\end{equation}
+In particular $\Var g_{V(A)}(\mu)\le C(1/q+\eta^2/L)$. The same score argument at the outer stage, with location score of order $\sqrt q$, gives
+\[
+ \norm{\partial_\mu\Psi}\le C(1+\eta\sqrt{q/L}),\qquad
+ \norm{\partial_\s\Psi}_F\le C(q^{-1/2}+L^{-1/2}).
+\]
+Plug $S$ into $\Psi$ with the supplied covariance or the sample covariance projected in Frobenius norm onto the spectral band. Projection onto this closed convex band is nonexpansive. Both parameter errors have mean square $O(1/T)$ by Gaussian fourth moments. First change the mean at the true covariance, then the covariance at the estimated mean. This order avoids any need to estimate $\eta$ accurately. Since $\eta$ is bounded on the band this proves the unrestricted upper rates. Evaluating the integral by at least $\lceil T(1+1/q)\rceil$ independent plug-in simulations adds at most $C/T$ by the inner variance and \eqref{swap}. This is a rate-optimal procedure. We do not identify an exact unrestricted minimax rule.
+
+\paragraph{Exact decision-theoretic characterization.}
+All archive laws here are mutually absolutely continuous. Averaging any auxiliary randomization can only reduce squared risk. There is also an implicit unrestricted optimum. This is standard minimax duality, included to distinguish existence from the explicit rate result. Write $P_\theta$ for the archive law, $t_\theta$ for the target and $p_\theta$ for the density. In either experiment
+\[
+ \ra=\sup_{\pi\ {\rm finite}}\int\left[
+ \sum_\theta\pi_\theta p_\theta(x)t_\theta^2-
+ \frac{(\sum_\theta\pi_\theta p_\theta(x)t_\theta)^2}
+ {\sum_\theta\pi_\theta p_\theta(x)}
+ \right]dx .
+\]
+The supremum is over probability measures of finite support. On each finite set, clip actions to its target range and apply Sion's theorem \cite{sion} to the compact prior simplex and the convex set of bounded rules with the sup norm. The risk is continuous and convex in the rule, affine in the prior. Minimizing the integrated risk gives the posterior mean and the display's integrand. For the global step let $R_*$ denote the finite right side and fix a base parameter. In $L^2$ of its law the base risk sublevel $R_*$ is a weakly compact ball. Every other risk sublevel is weakly closed there: truncate its likelihood ratio at integer levels, use weak lower semicontinuity of the resulting squared norms, then take the supremum. The finite intersection property holds, since for each finite set including the base, approximate minimizers at levels $R_*+1/j$ have a weak cluster point in the enlarged base ball. Intersecting all sublevels gives an attaining rule, proving the formula. This argument supplies no least favorable prior or computable exact solution on the unbounded domain.
+
+\subsection{Testing bounds}
+Two experiments with KL divergence below a fixed small constant give a squared risk lower bound proportional to the squared target separation by the midpoint test and Pinsker's inequality. The Gaussian mean KL is $T\norm{\s^{-1/2}\Delta\mu}^2/2$.
+Send all gaps between ordered means to infinity, perturbing only the highest by $\epsilon/\sqrt T$. At fixed design misranking probabilities decay exponentially in squared gaps taken as fixed multiples of one diverging number. The limiting separation is
+$(1-K/N)(1/r-1/K)\epsilon/\sqrt T$. This also proves the infinite-risk assertion by scaling.
+
+In the unknown experiment consider $\s=u^2 I$ in a compact interior subinterval and $\mu=e_1/\sqrt q$. Write $p_{j,k}(z)$ for the chance that a standard Gaussian shifted by $z$ ranks in the first $k$ among $j$ independent unit Gaussians including itself. Then
+\[
+ \sqrt q\,\Psi=(p_{N,K}(1/u)-K/N)
+       (p_{K,r}(\sqrt{L/q}/u)/r-1/K).
+\]
+For $q\le1$ both factors are positive uniformly and decrease in $u$. The derivative of the first has magnitude bounded below, since $p'_{j,k}(z)=\E\phi(z-M)>0$ for the $k$th largest competing score $M$. Changing $u$ by $\epsilon/\sqrt T$ has KL $O(\epsilon^2)$ by Taylor expansion of the normal scale divergence. This gives $1/(qT)$. For $q>1$ the baseline suffices.
+
+\subsection{A uniform witness for nearly equal contrast variances}
+We detail this step because merely selecting one heterogeneous covariance would not establish the asserted uniform transition. Let $H=(P\s P-c_0P)/\eta$ for $\eta>0$. Embed $(c_0,H,\eta)$ in the compact set of triples $(c_0,H,u)$ with $a\le c_0\le b$, $H=PHP=H^\top$, $\tr H=0$, $\norm H_F=1$, $0\le u\le 2b\sqrt N$ and $M_u=M_0+uH$ in the band. At inner precision one define
+\[
+ G_V(x)=\int_0^1 \partial_H g_V^{M_{tu}}(x)\,dt ,
+\]
+where the derivative is in covariance direction $H$. This is the difference quotient relative to $M_0$, extended to $u=0$. It is uniformly bounded, has bounded mean gradients on compact mean sets, and is analytic in $x$ by complex translation of the Gaussian density under local Gaussian domination, including for its covariance derivative.
+
+For every triple there are distinct $\ell,i,j$ with $h_i\ne h_j$, where $h_k=(e_\ell-e_k)^\top H(e_\ell-e_k)$. Otherwise all pair contrasts agree by connectedness of incident edges and double centering forces $H$ proportional to $P$, impossible. Take any common set $D_0$ of $K-1$ indices containing $\ell$ and excluding $i,j$. With $x_i=x_j=0$ the difference $J=G_{D_0+i}(x)-G_{D_0+j}(x)$ is nonzero somewhere with all common means strictly positive. Indeed if it vanished on that orthant, analytic continuation would give zero everywhere. Fix $x_\ell=1$, send $r-1$ other common means to positive infinity and the remaining $K-r-1$ to negative infinity at equal absolute rate. Only a comparison of $\ell$ with the tied entrant remains random. The difference tends to
+\[
+ [f(2c_0+uh_i)-f(2c_0+uh_j)]/(ru),\qquad f(d)=\Phi(1/\sqrt d),
+\]
+or $f'(2c_0)(h_i-h_j)/r$ at zero. These are nonzero. The differentiated limit follows by bounding the linear payoff error on exponentially rare misorderings by Cauchy--Schwarz with the covariance score. Set all other outside means negative. Continuity and a finite subcover now give finitely many such witnesses, at least one with $|J|$ bounded below for each triple, and uniform separation of the remaining means from zero.
+
+Set $s=\sqrt{q/L}\ge1$, $y=x+t e_i/s$, $\mu=y/\sqrt L$, $0\le t\le\epsilon$. In $\sqrt L\Psi$ the outer mean in noise units is $sx+te_i$. Split the inner functions into $g^{M_0}+\eta G$, keeping the true outer covariance. The $t$ derivative of the homogeneous contribution is $O(1/s)$ by \eqref{swap} applied to the homogeneous inner law and the bounded outer score in $t$. The derivative of the $G$ contribution before multiplication by $\eta$ is
+\[
+ J\,\phi(t/\sqrt{d_{ij}})/\sqrt{d_{ij}}+O(1/s).
+\]
+Indeed the outer pool differs from the simple $i,j$ comparison with probability $O(\exp(-c s^2))$ for a fixed $c>0$. Its derivative error is bounded by the square root of this probability times a bounded score norm. Replacing $G(y)$ by $G(x)$ costs $O(1/s)$ also after differentiation on these compact paths. Thus for $\eta s$ sufficiently large the total derivative has constant sign and magnitude at least a fixed multiple of $\eta$. Compare $0$ and $\epsilon\sqrt{q/T}$ to obtain $\eta^2 q/(LT)$ by testing. Bounded $\eta s$ is covered by the baseline. For the unknown class use $(a+b)I/2+\min(h,(b-a)/2)H$ for any centered trace-free unit $H$. This completes both unrestricted bounds.
+
+\section{Two distinct costs of exact unbiasedness}
+\subsection{Exposing either ranking boundary}
+Here we adapt the pair reduction of \cite{sl}. Fix $v=e_i-e_j$, $d=v^\top\s v$, and means $M x+t\s v/d$ with $x_i=x_j=0$, other coordinates nonzero and distinct. The contrast $Y=v^\top S\sim N(t,d/T)$ is sufficient for $t$ by the likelihood ratio. If an unbiased procedure has finite worst variance $V_*$, condition on $Y$ and subtract the target at $t=0$ separately for each $M$. These functions are bounded in $L^2(N(0,d/T))$ by $\sqrt{V_*}$. A subsequence as $M\to\infty$ has a weak limit with the same bound. Its expectation at each $t$ is the limiting target difference since every shifted likelihood ratio lies in this Hilbert space. Gaussian completeness gives uniqueness by the Laplace transform. Thus a limiting scalar calculation lower bounds the full worst risk.
+
+For $p_0<T$ the nonlinear contrast
+$f_{p_0}(t)=t[\Phi(t\sqrt{p_0/d})-1/2]$ has estimator
+\[
+ u_{p_0}(Y)=Y[\Phi(Y/h_0)-1/2]-(d/T)\phi(Y/h_0)/h_0,\quad
+ h_0^2=d(1/p_0-1/T).
+\]
+This follows by scalar integration by parts. At $t=0$ the first term has squared norm $O(1/T)$, and the correction has squared norm
+\[
+ \frac{d p_0}{2\pi T(T-p_0)}\sqrt{\frac{T-p_0}{T+p_0}}.
+\]
+The latter is comparable to $1/\sqrt{T(T-p_0)}$ for $p_0\ge T/2$. There are two limits, since all other wrong orders have exponentially small probabilities against linear growth in $M$.
+\begin{itemize}
+\item Tie ranks $r,r+1$. The screen retains both. The nonlinear term is $(1-\pi_1)f_L/r$ where $\pi_1=\binom{N-r-1}{K-r-1}/C_0<1$ counts uniform pools containing both and all $r-1$ higher candidates.
+\item Tie ranks $K,K+1$. Inner winners in the screened pool are fixed. Its within-pool benchmark contributes $-f_q/K$. The control contributes $-\pi_2 f_L/r$, with $\pi_2$ the uniform probability of containing both and exactly $r-1$ higher candidates.
+\end{itemize}
+All omitted terms are linear in $t$ with uniformly bounded coefficients, hence have estimators of squared norm $O(1/T)$. In the second case $q\ge T/2$ implies $L\le T/2$ so $u_L$ also has squared norm $O(1/T)$. The reverse triangle inequality proves the two extra lower bounds when they exceed a sufficiently large multiple of $1/T$. Otherwise use the baseline. The maximum of the lower bounds controls their sum up to a constant. These fixed-covariance lower bounds apply to unknown covariance by restriction.
+
+\subsection{An upper bound at known covariance}
+Let $b_p^2=1/p-1/T$, $b_*=b_q$, $c=b_L$. Given $S$, construct $A=S+b_*X$, $B=S+cY_0$ using joint centered normal residuals independent of $S$, marginal covariance $\s$ and cross covariance $\rho\s$, $\rho=-1/(Tb_*c)$. Feasibility is precisely $|\rho|\le1$. Unconditionally the scores are independent. For either score $Z=A,B$ and each $v=e_i-e_j$ ($i<j$), write $\Delta_{Z,v}F$ for its jump from the negative to the positive side of $v^\top Z=0$. Form
+\begin{equation}\label{H}
+ H_\s(S)=\E[S^\top F\mid S]-
+ \frac1T\sum_{Z,v} f_{v^\top Z\mid S}(0)
+ \E[v^\top\s\,\Delta_{Z,v}F\mid S,v^\top Z=0].
+\end{equation}
+Here $f$ denotes a density. Regressing $S-\mu$ on $(A,B)$ gives $[q(A-\mu)+L(B-\mu)]/T$. Integrating each independent score density by parts on its finitely many ordering cones therefore gives exactly the two sets of surface corrections in \eqref{H}. The unit normal $v/\norm v$ supplies the density conversion. Other ties have zero surface measure. Conditioning the resulting measure on $S$ uses Gaussian regression on the single contrast, valid even at $|\rho|=1$ since the joint law of $(S,v^\top Z)$ is nonsingular. More explicitly disintegrate first given $v^\top Z=0$ and then $S$ using the Gaussian conditional distributions. Equating the two orders of the joint density gives the display. This proves unbiasedness. By completeness of $S$ this is the unique uniformly minimum variance unbiased estimator (UMVU).
+
+For precision $p=q,L$ each correction is bounded by
+$C(Tb_p)^{-1}\exp[-(v^\top S)^2/(2d b_p^2)]$.
+The second moment is at most $C(Tb_p)^{-2}\min(1,b_p\sqrt T)\le C/\sqrt{T(T-p)}$ by a univariate density bound.
+
+It remains to bound the leading conditional variance. Replacing its explicit $S$ payoff by $\mu$ costs $O(1/T)$ in mean square. Write $\mu^\top w_V(B)=g_V(\mu)+\xi_V(B)$ with $\E\xi_V^2\le C/L$. We use the Gaussian maximal correlation bound: for whitened normal vectors with cross covariance $uI$, conditional expectation contracts centered $L^2$ norm by $|u|$. Indeed comparing coefficients in the Gaussian exponential generating functions gives multiplier $u^k$ on Hermite degree $k$, and polynomials are dense by uniqueness of the Gaussian-weighted Laplace transform. Thus the contribution from $g$ has variance bounded by $(q/T)\Var g_{V(A)}(\mu)\le C(1+\eta^2q/L)/T$.
+
+For $\E[a_V(A)\xi_V(B)\mid S]$ Jensen suffices if $L\ge T/2$. Otherwise split into the product of conditional means and the conditional covariance. The former has second moment at most $C(L/T)/L$. Conditional contraction with correlation $\rho$ bounds the latter squared by
+\[
+ C\frac{\rho^2}{L}\Var(a_V(A)\mid S)(1+T\norm{S-\mu}^2)
+\]
+using the optimization inequality on $B-\mu$. Their expected product is $O(\min(1,b_*\sqrt T))$. Indeed a change of pool requires a contrast $|v^\top S|\le b_*|v^\top X|$. The density of $S$ weighted by $1+T\norm{S-\mu}^2$ is bounded by a constant times the Gaussian density with doubled covariance. Integrate the contrast slab then average over independent $X$. Thus the squared covariance contributes at most
+$Cq(nm)^{-1}\min(1,\sqrt{n/q})\le C/\sqrt{Tn}$ since $m\ge T/2$. Fixed finite summation proves the known upper bound.
+

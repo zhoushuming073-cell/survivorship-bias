@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,microtype}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\argtop}{\operatorname{top}}
+\newcommand{\s}{\Sigma}
+\newcommand{\ua}{\mathcal U}
+\newcommand{\ra}{\mathcal R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}{Proposition}
+\newtheorem{lemma}{Lemma}
+\title{The price of unbiased evaluation in nested Gaussian rankings}
+\author{Anonymous working paper \quad V7}
+\date{19 December 2026}
+\begin{document}
+\renewcommand{\labelitemi}{$\bullet$}
+\maketitle
+\begin{abstract}
+A noisy screen retains $K$ of $N$ candidates. An independent ranking then selects $r$ of the survivors. We study the incremental value of screening relative to a uniform pool, with payoff centered within each pool. For fixed dimensions we obtain uniform squared minimax rates. Under exact unbiasedness either ranking can cause excess risk as its precision approaches the archive size. The two relevant margins differ from the precision left over after both rankings. Unequal contrast variances can raise even the unrestricted risk, masking the relative cost of unbiasedness. We construct a two-residual estimator with risk controlled up to and including the feasibility boundary. When $K=2$ and the covariance is identity we compute a sharp inner-saturation constant. Two separated groups of tied means attain it. A single isolated tied pair misses part of the constant for every $N\ge4$.
+\end{abstract}
+
+\section{Experiment and main claims}
+Observe $T$ independent $N$-vectors with law $N(\mu,\s)$, $\mu\in\R^N$. Write $S$ for their mean. Throughout, $N\ge3$, $2\le K<N$, $1\le r<K$ are fixed, $1\le L<T$ is integral and $0<q\le T$ is real. The effective precision $q=T/(1+\lambda)$ indexes the V6 screening policy \cite{v6}. Changing $q$ changes the estimand. In its definition take \emph{independent}
+$A\sim N(\mu,\s/q)$ and $B\sim N(\mu,\s/L)$. Let $V(x)$ be the indices of the largest $K$ coordinates, $W_V(x)$ those of the largest $r$ in $V$. Ties use a fixed lexicographic order. Put $C_0=\binom NK$,
+\[
+ a_V(x)=\ind_{\{V(x)=V\}}-1/C_0,\qquad
+ w_V(y)=\ind_{W_V(y)}/r-\ind_V/K,\qquad
+ F(x,y)=\sum_{|V|=K}a_V(x)w_V(y).
+\]
+Here set indicators in $w$ are vectors. Our deterministic target is
+\[
+ \Psi=\E[\mu^\top F(A,B)]
+ =\E g_{V(A)}(\mu)-C_0^{-1}\sum_Vg_V(\mu),
+ \quad g_V(x)=\E[x^\top w_V(x+Z/\sqrt L)].
+\]
+Here $Z\sim N(0,\s)$. The target integrates both decisions. No extra evaluation data are observed. V6 gives the feasibility boundary $q+L\le T$. We rely on V6 only for impossibility outside it. We give constructions on the feasible side. Our risk comparisons always fix the target.
+
+Define $\ra=\inf_\delta\sup_{\mu,\s}\E(\delta-\Psi)^2$, with the covariance set specified below. Define $\ua$ similarly restricting to exact unbiasedness for every mean and, when unknown, simultaneously for every positive definite covariance. The same rates hold if unbiasedness is required only on the indicated set. With known covariance, fix one matrix throughout the infimum and supremum. Let $0<a<b<\infty$, $aI\preceq\s\preceq bI$, $P=I-\ind\ind^\top/N$ where $\ind$ is the all-ones vector, and
+\[
+ \eta(\s)=\norm{P\s P-c_0P}_F,\qquad c_0=\tr(P\s P)/(N-1).
+\]
+This measures dispersion in contrast variances. It is zero exactly when all $d_{ij}=(e_i-e_j)^\top\s(e_i-e_j)$ agree, by double centering their matrix. The unknown set is the band above intersected with $\eta\le h$, $h\ge0$. Constants below depend only on $a,b,N,K,r$. Scaling both the archive and the means shows why taking the unrestricted covariance cone as the risk set would give infinite minimax risk.
+
+\begin{theorem}[Uniform risk orders]\label{rates}
+Let $T\ge3$ and write $n=T-q$, $m=T-L$. Define
+\[
+ D=\begin{cases}
+ 1+\eta(\s)^2 q/L &\text{known},\\
+ 1+1/q+\min(h,1)^2 q/L &\text{unknown}.
+ \end{cases}
+\]
+Then uniformly in these designs
+\[
+ \boxed{\ra\asymp D/T,\qquad
+ \ua\asymp D/T+1/\sqrt{Tn}+1/\sqrt{Tm}\quad(q+L\le T).}
+\]
+The feasibility proviso applies only to $\ua$. The known results also hold at $T=2$.
+\end{theorem}
+
+At $q=L=T/2$ both risks have order $1/T$ despite zero remaining precision. At $q=T-L$ with $L$ fixed the relative penalty grows as $\sqrt{T/L}$ for equal spread variances. With fixed positive heterogeneity both risks have order $1/L$. At fixed $q\ge1$ and $L=T-q$ the price ratio has order $\sqrt{T/q}$ in both experiments. Bounds on sums are rate comparisons and do not identify the difference of two comparable risks.
+
+\begin{theorem}[Sharp worst configuration for a pair pool]\label{sharp}
+Let $K=2$, $r=1$, $\s=I$, $m=o(T)$, $1\le q\le m$, $p=1/\binom N2$ and $B_0=\binom{N-2}2$ (zero for $N=3$). Then
+\[
+ \lim_{T\to\infty}\sqrt{Tm}\,\ua=
+ \frac{(1-p)^2+B_0p^2}{\pi\sqrt2}.
+\]
+This holds for known identity, and also for estimators unbiased on the full cone whose risk is evaluated at identity. There is no supremum over covariance in this statement.
+\end{theorem}
+
+\paragraph{Relation to earlier results.}
+Shah and Li \cite{sl}, Theorem 4, Corollary 1 and Appendix D, already obtain the scalar correction, its tied small-margin risk and a weak compactness reduction to a pair. Chen et al.\ \cite{chen}, Appendix D, also give the smoothed scalar threshold correction after centering. Neither a one-pair penalty nor a reduction to an isolated tie is claimed here as new. The two possible exposures, the dependence of a swap on contrast covariance, and simultaneous contributions of several ties require additional arguments. Piecewise integration by parts \cite{mh}, Gaussian splitting \cite{dh} and orbit conditioning \cite{group} are established tools. The comparison below is with the retrieved versions. Priority is unresolved.
+
+\input{rates}
+\input{sharp}
+\input{evidence}
+\begin{thebibliography}{9}
+\bibitem{sion} M. Sion (1958). On general minimax theorems. \href{https://msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf}{Pacific Journal of Mathematics 8}, 171--176.
+\bibitem{v6} Working manuscript (2026). \emph{Exact Unbiased Evaluation of Nested Gaussian Rankings}. \href{https://github.com/zhoushuming073-cell/survivorship-bias/tree/9d3c255db87409cfcbf0648d482223350c2f98a3/v6-revision}{V6 source and artifacts}, Theorem 1 and Algorithm 1.
+\bibitem{sl} S. Shah and Y. Li (2026). Holdout Best-of-$N$: Unbiased Evaluation and Its Cost. \href{https://arxiv.org/abs/2610.08719v1}{arXiv:2610.08719v1}.
+\bibitem{chen} J. Chen, L. Lei, T. Sudijono, L. Sun and T. Xie (2026). Compound Selection Decisions: An Almost SURE Approach. \href{https://arxiv.org/abs/2511.11862v2}{arXiv:2511.11862v2}.
+\bibitem{mh} F. R. Mikkelsen and N. R. Hansen. Degrees of Freedom for Piecewise Lipschitz Estimators. \href{https://arxiv.org/abs/1601.03524}{arXiv:1601.03524}.
+\bibitem{dh} A. Dharamshi, A. Neufeld, L. L. Gao, J. Bien and D. Witten. Decomposing Gaussians with unknown covariance. \href{https://doi.org/10.1093/biomet/asaf057}{Biometrika, asaf057}.
+\bibitem{group} S. Chen, E. Dobriban and J. Lee. A Group-Theoretic Framework for Data Augmentation. \href{https://arxiv.org/abs/1907.10905v4}{arXiv:1907.10905v4}.
+\bibitem{nabeya} S. Nabeya (1951). Absolute moments in 2-dimensional normal distribution. \href{https://doi.org/10.1007/BF02949770}{Annals of the Institute of Statistical Mathematics}.
+\end{thebibliography}
+\end{document}
