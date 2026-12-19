@@ -35,4 +35,3 @@ for ax in (a,b):
     ax.grid(axis='y',color='#e2e6eb')
 Path('paper').mkdir(exist_ok=True)
 fig.savefig('paper/risk.pdf',metadata={'CreationDate':None,'ModDate':None})
-

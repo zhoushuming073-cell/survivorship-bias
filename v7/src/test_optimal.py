@@ -53,4 +53,3 @@ if __name__=='__main__':
     for q in (.7,2):
         np.testing.assert_allclose(unbiased(p,q,1,3,2),unbiased(p,q,1,3,2,frames=9,seed=318),atol=1e-10)
     print('PASS')
-

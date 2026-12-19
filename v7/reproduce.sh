@@ -15,4 +15,3 @@ python src/figures.py
 if [[ ${1:-} != --numeric-only ]]; then
   (cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
 fi
-

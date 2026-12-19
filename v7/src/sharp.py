@@ -90,4 +90,3 @@ if __name__=='__main__':
         w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
         w.writeheader()
         w.writerows(rows)
-

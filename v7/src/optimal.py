@@ -114,4 +114,3 @@ def known(s,cov,T,q,L,k,r,draws=None,seed=None):
         draws = int(np.ceil(T*(1+1/q)))
     z = rng.normal(size=(draws,2,len(s)))@np.linalg.cholesky(cov).T
     return np.mean([circle(np.asarray(s),x,y,T,q,L,k,r) for x,y in z])
-

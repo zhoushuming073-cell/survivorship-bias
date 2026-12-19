@@ -49,4 +49,3 @@ if __name__=='__main__':
     save('witness',list(two_point()))
     with ProcessPoolExecutor(3) as ex:
         save('edge',list(ex.map(angular,[1.,.1,.001,.000001,0.])))
-
