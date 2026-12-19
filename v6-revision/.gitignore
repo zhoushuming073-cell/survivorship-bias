@@ -1,0 +1,7 @@
+!manuscript/main.pdf
+!manuscript/figures/*.pdf
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.log
+manuscript/*.out
