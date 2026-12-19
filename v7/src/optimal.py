@@ -60,7 +60,7 @@ def circle(s,x,y,T,q,L,k,r):
             ans -= .5*(f-g)@d*integ/(n*e)
     return ans/(2*pi)-adj
 
-def unbiased(panel,q,L,k,r,frames=None,seed=721):
+def unbiased(panel,q,L,k,r,frames=None,seed=None):
     """Disjoint blocks by default or independent Haar frames if frames supplied."""
     panel = np.asarray(panel,float)
     T,N = panel.shape
@@ -85,7 +85,7 @@ def unbiased(panel,q,L,k,r,frames=None,seed=721):
         pairs = (frame() for _ in range(frames))
     return float(np.mean([circle(s,x,y,T,q,L,k,r) for x,y in pairs]))
 
-def plugin(panel,q,L,k,r,cov=None,band=None,draws=None,seed=817):
+def plugin(panel,q,L,k,r,cov=None,band=None,draws=None,seed=None):
     """Randomized integration of the plug-in. For unknown covariance supply (lo,hi).
     Default draw count sufficient for rate on the full spectral band.
     With the known matrix and q small, raise draws to at least T/q.
@@ -106,10 +106,12 @@ def plugin(panel,q,L,k,r,cov=None,band=None,draws=None,seed=817):
     z = rng.normal(size=(2,draws,N))@np.linalg.cholesky(cov).T
     return np.mean([active(a,b,k,r)@s for a,b in zip(s+z[0]/sqrt(q),s+z[1]/sqrt(L))])
 
-def known(s,cov,T,q,L,k,r,draws=1000,seed=41):
+def known(s,cov,T,q,L,k,r,draws=None,seed=None):
     """Finite unbiased MC approximation of the known-covariance UMVU via the
     same conditional integrals. Use an independent seed for each replication."""
     rng = np.random.default_rng(seed)
+    if draws is None:
+        draws = int(np.ceil(T*(1+1/q)))
     z = rng.normal(size=(draws,2,len(s)))@np.linalg.cholesky(cov).T
     return np.mean([circle(np.asarray(s),x,y,T,q,L,k,r) for x,y in z])
 

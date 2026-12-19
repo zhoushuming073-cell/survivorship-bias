@@ -42,15 +42,15 @@ if __name__=='__main__':
             np.testing.assert_allclose(ans,circle(s,x,-y,*args),atol=1e-10)
             p=rng.normal(size=(T,N))
             assert np.isfinite(unbiased(p,q,L,k,r))
-            assert np.isfinite(unbiased(p,q,L,k,r,frames=3))
-            assert np.isfinite(plugin(p,q,L,k,r,band=(.2,2)))
-            assert np.isfinite(known(s,np.eye(N),T,q,L,k,r,draws=3))
+            assert np.isfinite(unbiased(p,q,L,k,r,frames=3,seed=314))
+            assert np.isfinite(plugin(p,q,L,k,r,band=(.2,2),seed=316))
+            assert np.isfinite(known(s,np.eye(N),T,q,L,k,r,draws=3,seed=317))
         gap=abs(circle(s,x,y,T,T-L-1e-9,L,k,r)-ans)
         print('one-sided endpoint discrepancy',format(gap,'.5g'))
         assert gap<1e-5
     # T=3 the full circle conditions on all residual directions.
     p=rng.normal(size=(3,5))
     for q in (.7,2):
-        np.testing.assert_allclose(unbiased(p,q,1,3,2),unbiased(p,q,1,3,2,frames=9),atol=1e-10)
+        np.testing.assert_allclose(unbiased(p,q,1,3,2),unbiased(p,q,1,3,2,frames=9,seed=318),atol=1e-10)
     print('PASS')
 
