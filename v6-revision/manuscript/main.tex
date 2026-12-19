@@ -1,0 +1,1189 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow,tabularx,ragged2e}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[round]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=teal!70!black]{hyperref}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{enumitem}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+\setlength{\bibsep}{3pt plus 1pt}
+\allowdisplaybreaks[2]
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% Notation macros (synchronized throughout)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\topK}{\operatorname{top}_K}
+\newcommand{\topr}{\operatorname{top}_r}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\Spp}{\mathbb{S}_{++}^N}
+\newcommand{\bp}{\text{bp}}
+\newcommand{\MSE}{\operatorname{MSE}}
+\newcommand{\RMSE}{\operatorname{RMSE}}
+\newcommand{\SD}{\operatorname{SD}}
+\newcommand{\MCSE}{\operatorname{MCSE}}
+
+\title{\textbf{Exact Unbiased Evaluation of Nested Gaussian Rankings}}
+\author{Working Manuscript}
+\date{December 18, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A researcher shortlists $K$ of $N$ candidates from a noisy $T$-period archive, then ranks the shortlisted pool on independent $L$-period data to hold the top $r$ candidates relative to the pool's equal-weight average. Using only the archive, when does the shortlist's fresh-sample active gain over a uniformly drawn size-$K$ pool admit an exact, globally unbiased estimator? For independent Gaussian periods with unrestricted means and positive definite cross-sectional covariance, $2 \le K < N$, $1 \le r < K$, and $1 \le L < T$, exact unbiased evaluation of a Gaussian-perturbed outer screen with effective sample size $q = T/(1+\lambda)$ is possible if and only if $q + L \le T$, equivalently $\lambda \ge L/(T-L)$; the same criterion holds over unknown covariance when $T \ge 3$. Necessity follows by analytic continuation along a pair-contrast ray, where outer corner decay pairs with a common-sign inner boundary rate that cannot cancel across pools or the uniform control. Equality is attained with finite variance by conditioning a Gaussian boundary density when covariance is known, or by averaging two roots of a simultaneous residual rotation when it is unknown. Hard screening ($\lambda = 0$) remains strictly infeasible.
+\end{abstract}
+
+\noindent\textbf{Keywords:} post-selection evaluation; exact unbiased estimation; nested ranking; Gaussian splitting; piecewise Stein identity; unknown covariance.
+
+% =========================================================================
+\section{Introduction}
+\label{sec:intro}
+% =========================================================================
+
+A research team uses a noisy historical archive to shortlist $K$ candidates out of $N$. On an independent future panel, the team will re-rank those $K$ shortlisted candidates using a shorter lookback window of length $L$ and hold an equal-weighted position in the top $r$ of them relative to the equal-weighted average of the shortlisted pool. How much does the initial shortlist improve this second-stage active decision over a uniformly drawn shortlist of the same size $K$, when the team has only the original $T$-period archive that informed the first shortlist?
+
+Because the archive is finite and noisy, naive reuse of the same data for both stages confounds the effect of screening with estimation error. To make the structure transparent before stating any general theorem, consider three candidates ($N=3$), an outer shortlist of two ($K=2$), and a single inner holding ($r=1$). There are three possible pools: $\{1,2\}$, $\{1,3\}$, and $\{2,3\}$. Once a pair $V=\{i,j\}$ is fixed, an independent inner signal $B \sim \mathcal{N}_3(\mu, \Sigma/L)$ selects candidate $i$ if $B_i > B_j$ and candidate $j$ if $B_j > B_i$. Holding candidate $i$ against the equal-weighted average of $\{i,j\}$ yields net weights $(+1/2, -1/2)$ on $(i,j)$, so on an independent fresh period with mean vector $\mu$ the conditional expected active payoff is $+\Delta/2$ when $i$ wins and $-\Delta/2$ when $j$ wins, where $\Delta = \mu_i - \mu_j$. Writing $d_{ij} = \Sigma_{ii} + \Sigma_{jj} - 2\Sigma_{ij} > 0$ for the spread variance and $\Phi$ for the standard normal distribution function, the fresh-sample expected active payoff of pool $V = \{i,j\}$ is
+\begin{equation}
+\label{eq:three_asset_g}
+g_{\{i,j\}}(\mu,\Sigma)
+= \frac{\Delta}{2}\,\Phi\!\left(\frac{\sqrt{L}\,\Delta}{\sqrt{d_{ij}}}\right)
+ - \frac{\Delta}{2}\!\left[1 - \Phi\!\left(\frac{\sqrt{L}\,\Delta}{\sqrt{d_{ij}}}\right)\right]
+= \Delta\!\left[\Phi\!\left(\frac{\sqrt{L}\,\Delta}{\sqrt{d_{ij}}}\right) - \frac{1}{2}\right].
+\end{equation}
+Notice that $g_{\{i,j\}}(\mu,\Sigma) \ge 0$ for every pair, because $\Delta$ and $\Phi(\sqrt{L}\,\Delta/\sqrt{d_{ij}}) - 1/2$ always share the same sign. Yet the outer screen's incremental value relative to a uniformly drawn pair,
+\begin{equation}
+\label{eq:intro_psi}
+\Psi_\lambda(\mu,\Sigma)
+= \sum_{|V|=K} \left(p_V - \binom{N}{K}^{-1}\right) g_V(\mu,\Sigma),
+\end{equation}
+can be strictly negative. As an illustrative teaching calculation, take $T=120$, $L=20$, outer perturbation ratio $\lambda = 0.2$ (effective outer sample size $q = 100$), $\mu = (0.014, 0.011, 0)$ in decimal return units, and $\Sigma = 0.05^2 I_3$. All three pools have strictly positive inner active payoffs: $g_{\{1,2\}} = 2.26\,\bp$, $g_{\{1,3\}} = 43.69\,\bp$, and $g_{\{2,3\}} = 28.24\,\bp$ (where $1\,\bp = 10^{-4}$). Because candidates $1$ and $2$ have the highest means, the outer screen selects $\{1,2\}$ with probability $p_{\{1,2\}} = 0.9242$ ($p_{\{1,3\}} = 0.0566$, $p_{\{2,3\}} = 0.0192$). Screening therefore concentrates probability on the pair with the smallest internal spread, yielding an expected active payoff of $5.10\,\bp$ against a uniform-pool average of $24.73\,\bp$, so $\Psi_{0.2} = -19.63\,\bp < 0$. This simple calculation already reveals why the problem relies on \emph{two} distinct benchmarks: the within-pool equal-weight benchmark defines active payoff $g_V$, whereas the uniform-pool control defines the incremental effect of the outer screen.
+
+A natural way to attempt unbiased evaluation of $\Psi_\lambda$ from a single Gaussian archive is to split the data into three independent Gaussian views: one for the outer screen $A$ with effective sample size $q = T/(1+\lambda)$, a second for the inner ranking $B'$ with sample size $L$, and a third for an independent payoff vector $P'$ with mean $\mu$. Standard Gaussian fission or orthogonal residual splitting \citep{garciarasines2023splitting,leiner2025fission,neufeld2024thinning,dharamshi2026decomposing} leaves an information budget of $n = T - q$ after the outer screen. Whenever $n > L$, that budget can be split again into an inner signal of precision $L$ and an independent payoff score of precision $n - L > 0$. As $n$ decreases to $L$---that is, at the boundary $q + L = T$---the variance of this third score diverges as $(n-L)^{-1}\Sigma$, so the three-way split breaks down. Breakdown of one splitting construction, however, does not by itself prove that no unbiased estimator exists at or beyond $q + L = T$.
+
+Recent work has clarified sharp boundaries for \emph{single-stage} selection evaluation. \citet{shah2026holdout} study a one-stage Best-of-$N$ policy drawn from a fixed matrix of $K_{\mathrm{SL}}$ independent scores per candidate and prove that exact unbiased evaluation of a $J$-score selector requires the \emph{strict} inequality $J < K_{\mathrm{SL}}$ (both distribution-free and in a known common-variance Gaussian pair model), using a complex Gaussian likelihood continuation and Fourier decay for the Gaussian impossibility. \citet{chen2026compound} establish related unbiasedness obstructions for linear threshold-selection welfare in the Gaussian sequence model via the analyticity principle of \citet{stefanski1989unbiased}, and emphasize that adding Gaussian randomization alters the target estimand. One might be tempted to plug $L = 0$ into a two-stage budget formula and conclude that equality must fail here as well. That extrapolation is wrong: replacing the inner selection by a direct linear active payoff on the outer-selected pool yields a different one-stage estimand whose unbiasedness condition is strict ($\lambda > 0$, i.e., $q < T$), not the weak inequality $q \le T$.
+
+Our main theorem establishes that for the nested two-stage Gaussian ranking estimand $\Psi_\lambda(\mu,\Sigma)$ with $N \ge 3$, $2 \le K < N$, $1 \le r < K$, and $1 \le L < T$, an integrable estimator unbiased for all $\mu \in \R^N$ exists if and only if
+\begin{equation}
+\label{eq:intro_boundary}
+q + L \le T
+\qquad\Longleftrightarrow\qquad
+\lambda \ge \lambda_* := \frac{L}{T-L},
+\end{equation}
+both for fixed known $\Sigma \succ 0$ and---provided $T \ge 3$---simultaneously over all unknown $\Sigma \succ 0$ without supplying $\Sigma$ to the estimator. Crucially, the boundary includes \emph{equality} $q + L = T$: exact finite-variance unbiased estimation remains possible even when the outer and inner ranking budgets exhaust all $T$ periods of mean information and no independent Gaussian payoff view remains.
+
+Two mathematical mechanisms drive this characterization. For necessity ($q + L > T$), any globally unbiased estimator's expectation along the complex ray $\mu = z\Sigma(e_1 - e_2)$ grows on the imaginary axis $z = it$ at most like $\exp(T d t^2/2)$, where $d = (e_1 - e_2)^\top \Sigma (e_1 - e_2)$. By contrast, for every pool $V$ containing both candidates $1$ and $2$, conditioning on all other outer scores and integrating by parts twice over the positive quadrant produces a common-sign corner term of order $t^{-2}\exp(q d t^2/2)$, while a piecewise Gaussian integration-by-parts (Stein facet) identity gives a strictly negative inner leading term of order $\exp(L d t^2/2)$ on the exposed tie hyperplane $B_1 = B_2$. All pools containing $\{1,2\}$ contribute with the same negative sign; pools missing candidate $1$ or $2$ have strictly smaller inner exponential rate by positive definiteness and the Schur complement; and the uniform-pool control lacks the outer exponential factor. Consequently the leading rate $(q+L)d$ cannot cancel, contradicting the estimator bound whenever $q + L > T$, while the outer $t^{-2}$ attenuation leaves equality $q + L = T$ compatible with Fourier decay. For attainability at equality, plugging the residual-orthogonal inner score $U$ into both inner ranking and payoff introduces a formal boundary term supported on exposed ties $U_i = U_k$ with exactly $r-1$ higher-scoring pool members. When $\Sigma$ is known, conditioning on the sample mean $S$ turns this surface measure into an ordinary bounded conditional density regression. When $\Sigma$ is unknown and $T \ge 3$, estimating the spread variance $d_{ik}$ with an independent residual contrast $D_i - D_k$ and averaging over a \emph{simultaneous} planar rotation of the entire residual pair $(C_1, D)$ collapses the singular kernel limit onto two explicit angular roots, yielding a finite-variance statistic that requires no covariance input or inversion.
+
+Several limitations frame the scope of these results. First, $\lambda$ is fixed throughout: changing $\lambda$ changes the outer selection law and therefore changes the target $\Psi_\lambda$. In particular, exact unbiased evaluation of the unperturbed hard screen $\Psi_0$ is impossible over the full Gaussian parameter space from the original panel alone; this impossibility does not rule out biased or regularized estimators, restricted parameter spaces, or acquiring fresh data. Second, exact unbiasedness does not guarantee small estimation error: our numerical risk audit in Section~\ref{sec:numerics} shows that the explicit angular endpoint estimator has large single-panel standard deviation relative to $|\Psi_{\lambda_*}|$, and in five of six evaluated configurations (three of four original designs and both post-review supplementary designs) removing the facet bias \emph{increases} single-panel root mean squared error relative to the biased omitted-facet control on the exact same target. Third, the theorem assumes exact independent Gaussian periods with positive definite covariance and fixed finite dimensions, and leaves unknown $\Sigma$ at $T=2$ unresolved.
+
+Our contributions are bounded and specific:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Exact two-stage boundary with non-cancellation} (Sections~\ref{sec:boundary}--\ref{sec:necessity}): We establish the sharp weak-inequality criterion $q + L \le T$ for arbitrary nontrivial rank dimensions $(N, K, r)$ and general positive definite cross-sectional covariance $\Sigma \succ 0$, proving non-cancellation across all $\binom{N-2}{K-2}$ pools containing a tilted pair and across the uniform-pool control.
+\item \textbf{Constructive finite-variance attainment at equality} (Section~\ref{sec:constructions}): We construct explicit finite-variance unbiased estimators at $q + L = T$ for both known $\Sigma$ (conditional density regression) and unknown $\Sigma$ with $T \ge 3$ (two-root simultaneous residual rotation), prove their square-integrability and UMVU existence via completeness, and show via explicit counterexamples why positive definiteness, $K < N$, $r < K$, and the two-stage structure are each load-bearing.
+\item \textbf{Dual-reference verification and same-target risk audit} (Section~\ref{sec:numerics}): We cross-validate the unknown-covariance angular estimator against two independent numerical reference pipelines across six correlated and uncorrelated designs (including two post-review exploratory designs dropping two assets), and quantify the bias--variance--RMSE trade-off using exact paired squared-error comparisons on the same target.
+\end{enumerate}
+
+% =========================================================================
+\section{Model, Two Benchmarks, and Estimand}
+\label{sec:model}
+% =========================================================================
+
+\subsection{Data-generating process and observable archive}
+
+We observe a panel of $T$ independent $N$-dimensional vectors
+\begin{equation}
+\label{eq:dgp}
+X_1, \dots, X_T \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}_N(\mu, \Sigma),
+\qquad \mu \in \R^N \text{ unrestricted},\quad \Sigma \in \Spp,
+\end{equation}
+where $\Spp$ denotes the cone of symmetric $N \times N$ positive definite matrices. Within-period cross-sectional dependence across the $N$ candidates is arbitrary subject to $\Sigma \succ 0$, whereas periods $t = 1,\dots,T$ are mutually independent. The entries of $X_t$ are arithmetic statistical outcomes (not compounded multi-period wealth). We impose fixed integer dimensions
+\[
+N \ge 3, \qquad 2 \le K < N, \qquad 1 \le r < K, \qquad 1 \le L < T.
+\]
+Let $S := T^{-1}\sum_{t=1}^T X_t \sim \mathcal{N}_N(\mu, \Sigma/T)$ denote the sample mean vector.
+
+\subsection{Nested ranking policy and two benchmarks}
+
+The policy under evaluation consists of two sequential ranking stages defined by fixed parameters $(\lambda, K, r, L)$ with $\lambda \ge 0$.
+
+\paragraph{Stage 1: Outer screen and uniform-pool control.}
+Define the \emph{outer score} $A := S + \eta$, where in the policy definition $\eta \sim \mathcal{N}_N(0, \lambda \Sigma / T)$ is Gaussian noise independent of $S$. Setting
+\[
+q := \frac{T}{1+\lambda} \in (0, T],
+\]
+we have $A \sim \mathcal{N}_N(\mu, \Sigma/q)$. Throughout this paper we call $q$ the \emph{effective information} of the outer score strictly in the sense of the inverse variance scaling of this Gaussian vector ($\Cov(A) = \Sigma/q$); $q$ need not be an integer, and this terminology is not meant as a universal information measure outside the Gaussian model \eqref{eq:dgp}.
+
+Let $\calC := \{V \subset \{1,\dots,N\} : |V| = K\}$ be the collection of all $C := \binom{N}{K}$ candidate \emph{pools} of size $K$. For any $x \in \R^N$, let $\topK(x) \in \calC$ denote the indices of the $K$ largest coordinates of $x$, breaking ties by an arbitrary fixed deterministic rule (e.g., smaller index wins). Since $\Sigma \succ 0$ and $q > 0$, ties in $A$ occur with probability zero, so the \emph{outer selection probability}
+\[
+p_V(\mu,\Sigma) := \Prob_{\mu,\Sigma}\big(\topK(A) = V\big)
+\]
+does not depend on the tie-breaking rule. Define the centered outer indicator
+\[
+a_V(x) := \ind\{\topK(x) = V\} - \binom{N}{K}^{-1},
+\]
+whose expectation $\E[a_V(A)] = p_V(\mu,\Sigma) - \binom{N}{K}^{-1}$ contrasts the outer screen against \textbf{Benchmark~2 (the uniform-pool control)}, which draws a size-$K$ pool uniformly from $\calC$.
+
+\paragraph{Stage 2: Inner ranking and active payoff.}
+On an independent fresh history, let $B \sim \mathcal{N}_N(\mu, \Sigma/L)$ denote the average of $L$ fresh periods, independent of $A$ and of a subsequent fresh evaluation vector $X^{\mathrm{new}} \sim \mathcal{N}_N(\mu, \Sigma)$. For a fixed pool $V \in \calC$ and any score vector $x \in \R^N$, let $\topr(x_V) \subset V$ be the $r$ largest coordinates of $x$ restricted to $V$ (with deterministic tie-breaking). The \emph{active weight vector} $w_V(x) \in \R^N$ allocates equal weight $1/r$ to the top $r$ members of $V$, subtracts \textbf{Benchmark~1 (the within-pool equal-weight benchmark)} $1/K$ on all $K$ members of $V$, and assigns zero outside $V$:
+\begin{equation}
+\label{eq:active_weights}
+[w_V(x)]_i := \begin{cases}
+\dfrac{1}{r}\,\ind\{i \in \topr(x_V)\} - \dfrac{1}{K}, & i \in V,\\[6pt]
+0, & i \notin V.
+\end{cases}
+\end{equation}
+Note that $\sum_{i=1}^N [w_V(x)]_i = 0$ identically, so $w_V(x)^\top y$ is invariant to adding any common scalar shift to all coordinates of $y$, and rankings are invariant to adding any common shift to $x$. Conditional on $B$, the fresh-sample expected active payoff is $w_V(B)^\top \mu$, so the population expected \emph{active payoff} of pool $V$ is
+\[
+g_V(\mu,\Sigma) := \E_{\mu,\Sigma}\big[w_V(B)^\top X^{\mathrm{new}}\big] = \E_{\mu,\Sigma}[w_V(B)]^\top \mu.
+\]
+(If the fresh history has multiple overlapping $L$-period windows, linearity of expectation implies that the time-averaged expected active payoff is still $g_V(\mu,\Sigma)$.)
+
+\paragraph{The estimand.}
+Combining the two stages and both benchmarks defines the scalar deterministic parameter
+\begin{equation}
+\label{eq:estimand}
+\Psi_\lambda(\mu,\Sigma)
+:= \sum_{V \in \calC} \left(p_V(\mu,\Sigma) - \binom{N}{K}^{-1}\right) g_V(\mu,\Sigma)
+= \sum_{V \in \calC} \E_{\mu,\Sigma}[a_V(A)]\, g_V(\mu,\Sigma).
+\end{equation}
+Omitting either benchmark changes the statistical problem completely: removing Benchmark~1 ($1/K$ subtraction) turns $g_V$ into a total return rather than an active ranking payoff and removes invariance to common level shifts, while removing Benchmark~2 ($\binom{N}{K}^{-1}$ subtraction) changes the problem from measuring the outer screen's incremental value to measuring unconditional screened performance.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_two_benchmarks.pdf}
+\caption{\textbf{Distinguishing the two benchmarks in the three-asset teaching example.} Settings: $N=3, K=2, r=1, T=120, L=20, \lambda_* = 0.2$ ($q = 100$), $\mu = (0.014, 0.011, 0)$, and $\Sigma = 0.05^2 I_3$. (a) Benchmark~2 compares the outer selection probabilities $p_V$ against the uniform-pool control $\binom{3}{2}^{-1} = 1/3$. (b) Benchmark~1 measures each pool's fresh inner active payoff $g_V$ against pool equal weight (all strictly positive via \eqref{eq:three_asset_g}), yet the weighted contrast sums to $\Psi_{0.2} = 5.10 - 24.73 = -19.63\,\bp < 0$ because the outer screen concentrates on $\{1,2\}$, where the two top candidates are nearly tied.}
+\label{fig:two_benchmarks}
+\end{figure}
+
+Figure~\ref{fig:two_benchmarks} illustrates both benchmarks on the three-asset teaching example from Section~\ref{sec:intro}. Every pool's inner active payoff $g_V$ is strictly positive, yet the outer screen lowers expected active payoff relative to uniform pool selection because screening selects the two highest-mean candidates whose mutual spread ($\Delta_{12} = 0.003$) is much narrower than the spreads involving the excluded third candidate ($\Delta_{13} = 0.014$, $\Delta_{23} = 0.011$).
+
+\subsection{Why the estimand averages over the outer screen}
+
+The target $\Psi_\lambda(\mu,\Sigma)$ is an \emph{unconditional} policy value: it averages over both the outer screen $A$ and the fresh inner ranking $B$. It should be distinguished cleanly from three other objects:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Conditional inference given the realized shortlist $\hat V = \topK(A)$}: Conditional selective inference \citep{fithian2014optimal,lee2016exact,andrews2024inference} constructs intervals or conditional estimators for the random parameter $g_{\hat V}(\mu,\Sigma)$ (or $\mu_{\hat V}$) conditional on $\{\hat V = V\}$. Unbiasedness for the unconditional deterministic functional $\Psi_\lambda(\mu,\Sigma)$ neither requires nor implies conditional coverage for $\hat V$.
+\item \emph{Expectation of a same-history reuse statistic}: If one evaluates a panel statistic that runs both the outer screen and the inner lagged rule on the same $T$-period archive, that raw statistic is unbiased for its own finite-sample expectation by definition. Our target $\Psi_\lambda$ evaluates the inner rule on a \emph{fresh, independent} history; removing reuse bias relative to $\Psi_\lambda$ is fundamentally harder than estimating the same-history expectation.
+\item \emph{Out-of-sample total return}: Total return depends on the overall level $\bar\mu = N^{-1}\sum_i \mu_i$, which cancels out of $g_V$ and $\Psi_\lambda$.
+\end{enumerate}
+
+% =========================================================================
+\section{The Information Boundary and Related Work}
+\label{sec:boundary}
+% =========================================================================
+
+\subsection{Main theorem and regime classification}
+
+Let $\mathcal{E}_{\mathrm{known}}(\Sigma)$ denote the class of measurable estimators $W = W(X_1,\dots,X_T,\xi)$, possibly using auxiliary parameter-free randomness $\xi$ independent of $X_{1:T}$, that may depend on the known covariance matrix $\Sigma$ (but not on $\mu$) and satisfy $\E_{\mu,\Sigma}[|W|] < \infty$ for every $\mu \in \R^N$. Let $\mathcal{E}_{\mathrm{unk}}$ denote the subclass of measurable estimators $W(X_1,\dots,X_T,\xi)$ that depend on neither $\mu$ nor $\Sigma$ and satisfy $\E_{\mu,\Sigma}[|W|] < \infty$ for every $(\mu,\Sigma) \in \R^N \times \Spp$.
+
+\begin{theorem}[Information boundary for nested Gaussian rankings]
+\label{thm:main}
+Let $N \ge 3$, $2 \le K < N$, $1 \le r < K$, and let $L, T$ be integers with $1 \le L < T$. Fix $\lambda \ge 0$, and put $q := T/(1+\lambda)$ and $\lambda_* := L/(T-L)$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+\item \textbf{Known positive definite covariance.} Fix any $\Sigma \in \Spp$. There exists $W \in \mathcal{E}_{\mathrm{known}}(\Sigma)$ such that $\E_{\mu,\Sigma}[W] = \Psi_\lambda(\mu,\Sigma)$ for all $\mu \in \R^N$ if and only if
+\begin{equation}
+\label{eq:boundary}
+q + L \le T
+\qquad\Longleftrightarrow\qquad
+\lambda \ge \lambda_* = \frac{L}{T-L}.
+\end{equation}
+Whenever \eqref{eq:boundary} holds, there exists an unbiased estimator $W \in \mathcal{E}_{\mathrm{known}}(\Sigma)$ with $\Var_{\mu,\Sigma}(W) < \infty$ for every $\mu \in \R^N$, and $\E_{\mu,\Sigma}[W \mid S]$ is the unique uniformly minimum-variance unbiased estimator (UMVUE) for fixed $\Sigma$.
+\item \textbf{Unknown positive definite covariance.} Assume in addition that $T \ge 3$. There exists $W \in \mathcal{E}_{\mathrm{unk}}$ such that $\E_{\mu,\Sigma}[W] = \Psi_\lambda(\mu,\Sigma)$ for all $(\mu,\Sigma) \in \R^N \times \Spp$ if and only if \eqref{eq:boundary} holds. Whenever \eqref{eq:boundary} holds, there exists an unbiased estimator $W \in \mathcal{E}_{\mathrm{unk}}$ with $\Var_{\mu,\Sigma}(W) < \infty$ for every $(\mu,\Sigma) \in \R^N \times \Spp$, and conditioning on the complete sufficient statistic $\big(\sum_{t=1}^T X_t,\, \sum_{t=1}^T X_t X_t^\top\big)$ yields the unique UMVUE over $\R^N \times \Spp$.
+\end{enumerate}
+\end{theorem}
+
+To prevent directional ambiguity when referring to the boundary \eqref{eq:boundary}, Table~\ref{tab:regimes} classifies the three regimes explicitly along both the $q$-axis (effective outer sample size, decreasing in $\lambda$) and the $\lambda$-axis (relative added outer-score variance). Figure~\ref{fig:boundary} displays the same partition in the normalized $(L/T,\, q/T)$ plane.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Three regimes of the information boundary \eqref{eq:boundary}.} Here $q = T/(1+\lambda)$ is the effective outer information, $n = T - q = T\lambda/(1+\lambda)$ is the remaining mean-information budget after the outer screen, and $\lambda_* = L/(T-L)$.}
+\label{tab:regimes}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}lll>{\RaggedRight\arraybackslash}X@{}}
+\toprule
+Regime & Condition on $q$ & Condition on $\lambda$ & Unbiased estimability \& mechanism \\
+\midrule
+Infeasible & $q + L > T$ ($n < L$) & $0 \le \lambda < \lambda_*$ & Impossible over $\R^N$ (complex growth bound, \S\ref{sec:necessity}) \\
+Equality boundary & $q + L = T$ ($n = L$) & $\lambda = \lambda_*$ & Attained, finite variance: conditional density / rotation (\S\ref{sec:constructions}) \\
+Strictly feasible & $q + L < T$ ($n > L$) & $\lambda > \lambda_*$ & Attained, finite variance: 3-way independent Gaussian split (\S\ref{sec:constructions}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig2_information_boundary.pdf}
+\caption{\textbf{Information boundary in the $(L/T,\, q/T)$ plane.} The continuous plane illustrates the weak inequality $q/T + L/T \le 1$; in the model \eqref{eq:dgp}, $L$ and $T$ are integers with $1 \le L < T$ (and $T \ge 3$ for unknown $\Sigma$). The solid diagonal $q/T = 1 - L/T$ is \emph{included} in the unbiasedly estimable region, whereas the dashed top edge $q/T = 1$ (hard screening, $\lambda = 0$) lies strictly inside the infeasible region. Circles mark boundary settings ($\lambda = \lambda_*$) and diamonds mark interior settings ($\lambda = 2\lambda_*$) from Sections~\ref{sec:intro} and~\ref{sec:numerics}.}
+\label{fig:boundary}
+\end{figure}
+
+\begin{example}[Numerical calibration of $\lambda_*$]
+\label{ex:t120_l20}
+Suppose an archive contains $T = 120$ periods and the inner rule uses an $L = 20$ period lookback. Then $\lambda_* = 20 / (120 - 20) = 0.2$ and $q = 120 / 1.2 = 100$, so $q + L = 100 + 20 = 120 = T$. Here $\lambda_* = 0.2$ ($20\%$) is the ratio of added outer noise \emph{variance} to the original sample-mean variance $\Sigma/T$; the standard deviation of each outer score increases by a factor of $\sqrt{1.2} \approx 1.0954$ (about $9.54\%$, \emph{not} $20\%$).
+\end{example}
+
+\paragraph{Explicit scope boundaries.}
+Four qualifications are essential for reading Theorem~\ref{thm:main} accurately:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Fixed $\lambda$ fixes the target.} Theorem~\ref{thm:main} is a statement for one fixed $\lambda \ge 0$ at a time. Increasing $\lambda$ from $0$ to $\lambda_*$ does not construct an unbiased estimator of the hard-screen parameter $\Psi_0$; it defines a new, noisier outer screen whose parameter $\Psi_{\lambda_*}$ is generally different from $\Psi_0$.
+\item \emph{What impossibility at $\lambda = 0$ does and does not rule out.} The nonexistence of an unbiased estimator for $\Psi_0$ holds under the joint requirement of exact unbiasedness at \emph{every} $\mu \in \R^N$ using only the original $T$-period archive under \eqref{eq:dgp}. It does not rule out biased or regularized estimators, minimax-optimal shrinkage, restricted parameter spaces for $\mu$, or collecting fresh evaluation periods.
+\item \emph{Unknown covariance at $T = 2$.} When $T = 2$ and $L = 1$, part~(a) still holds for known $\Sigma \succ 0$ (since auxiliary independent noise vectors can be simulated using $\Sigma$), and necessity holds for unknown $\Sigma$ by restriction. Whether an unknown-$\Sigma$ estimator exists at $T = 2$ (where only one residual contrast is orthogonal to $S$) is \emph{not} settled by our proof and must not be extrapolated from part~(b).
+\item \emph{Distinction between UMVUE and implemented estimator.} Although part~(b) establishes existence of a unique UMVUE by Rao--Blackwellization on $\big(\sum_t X_t, \sum_t X_t X_t^\top\big)$, the explicit estimator we construct and simulate in Sections~\ref{sec:constructions}--\ref{sec:numerics} uses only two orthogonal residual contrasts $(C_1, D)$ and evaluates the leading term at a single orientation; we do not claim it equals the UMVUE.
+\end{enumerate}
+
+\subsection{Positioning relative to prior work}
+\label{sec:related}
+
+Several components of our proof and constructions have direct antecedents in the statistics and machine learning literature. Table~\ref{tab:literature} summarizes the closest papers, what each establishes, and what remains to be proved for $\Psi_\lambda(\mu,\Sigma)$.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Comparison with the closest prior literature.} Preprint versions are noted explicitly; status reflects inspection as of December 2026.}
+\label{tab:literature}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\RaggedRight\arraybackslash}p{2.9cm}>{\RaggedRight\arraybackslash}X>{\RaggedRight\arraybackslash}X>{\RaggedRight\arraybackslash}X@{}}
+\toprule
+Work & Setting \& result & Difference in our problem & Step proved here \\
+\midrule
+\citet{shah2026holdout} (arXiv:2610.08719v1, preprint) &
+One-stage Best-of-$N$ from an $M \times K_{\mathrm{SL}}$ score matrix; uniform subset; strict frontier $J < K_{\mathrm{SL}}$ (Thm.~2, Prop.~3); 2-candidate known-$\sigma$ UMVUE eq.~(3) (Thm.~4). &
+Two-stage nested selection (data-driven top-$K$ outer gate $\times$ distinct inner top-$r$ active payoff); continuous $q$; arbitrary $\Sigma \succ 0$; \emph{weak} boundary $q + L \le T$. &
+Outer corner $t^{-2}$ decay, non-cancellation across $\binom{N-2}{K-2}$ pools + control, and attained equality with unknown $\Sigma \succ 0$. \\
+\addlinespace[2pt]
+\citet{chen2026compound} (arXiv:2511.11862v2, preprint) &
+Compound linear threshold welfare in Gaussian sequence model; exact unbiasedness obstruction (App.~B.1, Prop.~B.1/Lem.~B.2); noise-inflated ASSURE-CB (App.~D) and regret bounds. &
+Nonlinear nested ranking payoff $g_V$ inside a multivariate correlated top-$K$ screen; fixed finite $N$ exact boundary rather than large-$n$ compound regret. &
+Combined continuous threshold $q + L \le T$ where arbitrarily small $\lambda > 0$ fails; constructive equality attainment. \\
+\addlinespace[2pt]
+\citet{dharamshi2026decomposing}; \citet{garciarasines2023splitting}; \citet{leiner2025fission}; \citet{neufeld2024thinning} &
+Gaussian splitting / data fission / data thinning; orthogonal row transforms for $T > 1$ with unknown $\Sigma$ \citep[Prop.~4]{dharamshi2026decomposing} and impossibility for $T=1$ (Thm.~1). &
+Supplies the independent 3-way split in the strict interior $q + L < T$, which fails when $q + L = T$ leaves zero leftover Gaussian payoff information. &
+Exact threshold characterization showing no split can cross $q+L > T$, plus non-splitting boundary construction at $q+L = T$. \\
+\addlinespace[2pt]
+\citet{chen2026clustering} (arXiv:2610.17458v1, preprint) &
+Exact conditional selective $p$-values after clustering under unknown $\Sigma \succ 0$ via matrix polar decomposition (Thm.~3.1) and Givens rotations (Prop.~4.1, App.~B.2/B.5). &
+Conditional hypothesis testing on realized clusters vs.\ unconditional exact unbiased point estimation of a deterministic two-stage expectation $\Psi_\lambda$. &
+Two-root planar angular integral collapsing a singular rank-tie measure and spread variance $d_{ik}$ into a finite-variance estimator. \\
+\addlinespace[2pt]
+\citet{mikkelsen2018degrees}; \citet{tibshirani2015degrees} &
+Generalized Stein identity / divergence formula for discontinuous piecewise Lipschitz Gaussian estimators (Thm.~2.4; Lem.~5). &
+Gives the population surface-flux representation \eqref{eq:stein_facet} of $g_V$, not an estimable statistic or a necessity boundary. &
+Phase-constancy on $(1,2)$ vs.\ Riemann--Lebesgue decay on all other facets; converting the surface measure into an observable statistic. \\
+\addlinespace[2pt]
+\citet{stefanski1989unbiased}; \citet{vellaisamy2009note}; \citet{hirano2012impossibility} &
+Entire-function necessity for unbiased normal-mean estimation; nonexistence after normal selection; local asymptotic impossibility for nondifferentiable functionals. &
+$\Psi_\lambda$ is \emph{entire} in $\mu$, so neither nondifferentiability nor non-analyticity obstructs unbiasedness; the barrier is imaginary-axis growth rate. &
+Sharp exponential-rate matching $(q+L)d$ vs.\ $Td$ across all pools under arbitrary $\Sigma \succ 0$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two specific connections deserve explicit attribution. First, for a single pair ($K = 2, r = 1$) with common variance $\sigma^2$ and integer $n > L$, subtracting the midpoint $S = (\bar R_1 + \bar R_2)/2$ from the two-candidate UMVUE of \citet[Theorem~4, eq.~(3)]{shah2026holdout} yields identically the inner payoff kernel $u[\Phi(u/b) - 1/2] - (2\sigma^2/(nb))\phi(u/b)$ with $b^2 = 2\sigma^2(1/L - 1/n)$. Likewise, the analytic continuation and Fourier-decay method for Gaussian unbiasedness impossibility appears in \citet[Appendix~A.1, Proposition~3]{shah2026holdout} and \citet[Appendix~B.1, Proposition~B.1 and Lemma~B.2, citing \citealp{stefanski1989unbiased}]{chen2026compound} (in v1 of \citeauthor{chen2026compound}, the nonexistence lemma appeared in Appendix~E.1). We claim no novelty for the single-pair kernel, Gaussian fission/thinning, piecewise Stein identities, or the complex likelihood-ratio device.
+
+Second, our comparison is based on targeted inspection of the primary sources listed in Table~\ref{tab:literature} (for \citealp{stefanski1989unbiased} and \citealp{vellaisamy2009note}, only published abstracts and secondary citations were accessible, so we rely only on those verified facts and on our self-contained proofs). Absence of an identical nested weak-inequality theorem in the inspected literature does not establish priority: if a general theorem on unbiased estimability of products of Gaussian-smoothed decision functionals subsumes Theorem~\ref{thm:main}, the contribution of the present work reduces to the explicit specialization, non-cancellation verification, and constructive unknown-covariance endpoint estimator.
+
+% =========================================================================
+\section{Why the Boundary Is Necessary}
+\label{sec:necessity}
+% =========================================================================
+
+\paragraph{Intuition.}
+Any statistic integrable at every real mean $\mu \in \R^N$ has an expectation that extends to an entire function along any complex line $\mu = z v$, with imaginary-axis growth rate controlled by the total information $T$ of the $T$-period archive. Along the pair-contrast direction $v = \Sigma(e_1 - e_2)$, the target $\Psi_\lambda(itv,\Sigma)$ is a sum of products of outer selection probabilities (information $q$) and inner expected active payoffs (information $L$). The key question is whether the product rate $(q+L)d$ survives summation over all $\binom{N}{K}$ pools and subtraction of the uniform-pool control. We show that every pool containing both candidates $1$ and $2$ contributes a leading term of the \emph{same negative sign} with rate $(q+L)d$, while all other terms grow strictly more slowly.
+
+To prove necessity in both parts of Theorem~\ref{thm:main}, it suffices to fix an arbitrary known $\Sigma \in \Spp$; necessity over the larger unknown-$\Sigma$ family follows immediately by restriction. Fix $a := e_1 - e_2 \in \R^N$, and define
+\[
+v := \Sigma a, \qquad d := a^\top \Sigma a = v^\top \Sigma^{-1} v > 0.
+\]
+Let $\E_0$ denote expectation under $(\mu, \Sigma) = (0, \Sigma)$. Complete proofs of every lemma and proposition in this section are given in Appendix~\ref{app:necessity}.
+
+\begin{lemma}[Complex continuation and universal estimator bound]
+\label{lem:entire_bound}
+Suppose $W \in \mathcal{E}_{\mathrm{known}}(\Sigma)$. Then $z \mapsto \E_{zv,\Sigma}[W]$ extends from $\R$ to the entire function
+\begin{equation}
+\label{eq:F_entire}
+F(z) := \E_0\!\left[W \exp\!\left(T z (S_1 - S_2) - \frac{T d z^2}{2}\right)\right], \qquad z \in \C.
+\end{equation}
+Along the imaginary axis $z = it$ ($t \in \R$),
+\begin{equation}
+\label{eq:F_bound}
+|F(it)| \le \E_0[|W|]\, \exp\!\left(\frac{T d t^2}{2}\right),
+\qquad\text{and}\qquad
+\lim_{|t|\to\infty} e^{-T d t^2/2} F(it) = 0.
+\end{equation}
+\end{lemma}
+
+The reason real-line integrability suffices for compact domination in $\C$ is elementary: whenever $|\operatorname{Re}(z)| \le M$, $\exp(T\,\operatorname{Re}(z)(S_1-S_2)) \le \exp(TM(S_1-S_2)) + \exp(-TM(S_1-S_2))$, whose products with $|W|$ are $\E_0$-integrable by the assumption $\E_{\pm Mv,\Sigma}[|W|] < \infty$. Holomorphy follows from Fubini's and Morera's theorems, and the vanishing normalized limit in \eqref{eq:F_bound} follows from the Riemann--Lebesgue lemma on the pushforward of $\E_0[W \mid S_1 - S_2]$.
+
+To evaluate the imaginary-axis asymptotics of the inner payoff $g_V(itv,\Sigma)$, we use the piecewise Gaussian integration-by-parts identity for rank weights \citep[cf.][]{tibshirani2015degrees,mikkelsen2018degrees}. For each $V \in \calC$ and each unordered pair $\{i,k\} \subset V$ ($i < k$), let $d_{ik} := (e_i - e_k)^\top \Sigma (e_i - e_k) > 0$, and define the \emph{exposed-facet indicator}
+\begin{equation}
+\label{eq:chi_def}
+\chi_{V,ik}(x) := \ind\!\left\{\#\Big\{m \in V \setminus \{i,k\} : x_m > \tfrac{1}{2}(x_i + x_k)\Big\} = r - 1\right\},
+\end{equation}
+which equals $1$ on the tie hyperplane $\{x_i = x_k\}$ precisely when swapping $x_i$ and $x_k$ changes the top-$r$ set within $V$. For any bounded measurable $h : \R^N \to \C$, define the finite boundary-measure functional
+\begin{equation}
+\label{eq:facet_functional}
+\calF_{V,ik}^{\mu}(h)
+:= f_{B_i - B_k}^{\mu}(0)\, \E_{\mu,\Sigma}\big[h(B)\chi_{V,ik}(B) \mid B_i - B_k = 0\big],
+\end{equation}
+where $f_{B_i - B_k}^{\mu}$ is the marginal density of $B_i - B_k \sim \mathcal{N}(\mu_i - \mu_k, d_{ik}/L)$.
+
+\begin{lemma}[Piecewise Stein facet identity]
+\label{lem:stein_facet}
+For every $V \in \calC$, $\mu \in \R^N$, and $\Sigma \in \Spp$,
+\begin{equation}
+\label{eq:stein_facet}
+g_V(\mu,\Sigma)
+= \E_{\mu,\Sigma}\big[w_V(B)^\top B\big]
+ - \frac{1}{rL} \sum_{\substack{i,k \in V \\ i < k}} d_{ik}\, \calF_{V,ik}^{\mu}(1).
+\end{equation}
+\end{lemma}
+
+Briefly, $\nabla f_B(x) = -L\Sigma^{-1}(x-\mu)f_B(x)$, so integrating $\operatorname{div}(f_B \Sigma w_V)$ over the open rank chambers of $x_V$ leaves surface integrals across each exposed tie facet $\{x_i = x_k\}$. Across an exposed facet from $x_i < x_k$ to $x_i > x_k$, the unit normal is $(e_i - e_k)/\sqrt{2}$ and the weight vector jumps by $(e_i - e_k)/r$, giving normal flux $d_{ik}/(r\sqrt{2})$. Converting surface measure $\mathcal{H}^{N-1}$ on $\{x_i = x_k\}$ to the marginal density of $B_i - B_k$ via the coarea factor $\|\nabla(x_i - x_k)\|_2 = \sqrt{2}$ yields $d_{ik}/(rL)$ in \eqref{eq:stein_facet}. Non-exposed facets have zero weight jump, and intersections of multiple tie planes have codimension at least $2$ and hence $\mathcal{H}^{N-1}$-measure zero.
+
+Next we characterize the imaginary-axis behavior of the outer probabilities $p_V(itv)$ and inner payoffs $g_V(itv)$ separately.
+
+\begin{proposition}[Outer selection probability on the imaginary ray]
+\label{prop:outer_ray}
+For every $V \in \calC$, $z \mapsto p_V(zv,\Sigma)$ extends to an entire function satisfying $|p_V(itv,\Sigma)| \le \exp(q d t^2/2)$ for all $t \in \R$. Moreover, if $\{1,2\} \subseteq V$, then as $|t| \to \infty$,
+\begin{equation}
+\label{eq:outer_asymp}
+p_V(itv,\Sigma) = e^{q d t^2/2}\,(qt)^{-2}\,\big[c_V + o(1)\big],
+\qquad c_V > 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline (full details in Appendix~\ref{app:outer_ray})]
+For $\{1,2\} \subseteq V$, condition under $\mu = 0$ on $A_{-12} = (A_3,\dots,A_N)$. Because $K < N$, the outsider set $V^c$ is nonempty and $M := \max_{j \notin V} A_j$ is a function of $A_{-12}$, as is the event $E_V := \bigcap_{j \in V\setminus\{1,2\}} \{A_j > M\}$ (with $E_V = \Omega$ if $K=2$). Because $A_1 - A_2 = (A_1 - M) - (A_2 - M)$, the likelihood ratio gives
+\[
+p_V(itv,\Sigma)
+= e^{q d t^2/2}\, \E_0\!\left[\ind_{E_V} \int_0^\infty \int_0^\infty e^{iqt(x-y)} f_{A_{-12}}(x,y)\,dx\,dy\right],
+\]
+where $f_u$ is the conditional density of $(A_1 - M, A_2 - M)$ given $A_{-12} = u$---a translated nondegenerate bivariate normal density whose covariance $\Gamma \succ 0$ is the Schur complement of $\Sigma_{-12,-12}$ in $\Sigma/q$, independent of $u$. Integrating by parts once in $x$ and once in $y$ multiplies the inner integral by $(qt)^{-2}$ and yields the corner value $f_u(0,0)$ plus three oscillatory derivative integrals (two along coordinate axes and one over the quadrant). Because $\Gamma \succ 0$ does not depend on $u$, all three derivative integrals admit uniform $L^1$ bounds independent of $u$ (explicitly $(\pi\sqrt{\det\Gamma})^{-1}$ on each boundary ray and $\|\partial_{xy}\phi_\Gamma\|_{L^1(\R^2)}$ on the quadrant), and each vanishes pointwise in $u$ by the Riemann--Lebesgue lemma. Dominated convergence yields \eqref{eq:outer_asymp} with $c_V = \E_0[\ind_{E_V} f_{A_{-12}}(0,0)] > 0$.
+\end{proof}
+
+\begin{proposition}[Inner expected payoff on the imaginary ray]
+\label{prop:inner_ray}
+For every $V \in \calC$, $z \mapsto g_V(zv,\Sigma)$ extends to an entire function.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+\item If $\{1,2\} \subseteq V$, then as $|t| \to \infty$,
+\begin{equation}
+\label{eq:inner_asymp}
+g_V(itv,\Sigma) = e^{L d t^2/2}\,\big[-b_V + o(1)\big],
+\qquad b_V := \frac{d}{rL}\,\calF_{V,12}^{0}(1) > 0.
+\end{equation}
+\item If $\{1,2\} \not\subseteq V$, then there exist constants $C_V < \infty$ and $d_V := v_V^\top \Sigma_{VV}^{-1} v_V < d$ such that
+\begin{equation}
+\label{eq:inner_subexp}
+|g_V(itv,\Sigma)| \le C_V |t|\, \exp\!\left(\frac{L d_V t^2}{2}\right)
+\qquad \text{for all } t \in \R.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline (full details in Appendix~\ref{app:inner_ray})]
+For part~(i), analytically continuing \eqref{eq:stein_facet} replaces every term by its $\E_0$ counterpart multiplied by $e^{L d t^2/2}$ and the phase $e^{iLt(B_1 - B_2)}$. The full-dimensional expectation $\E_0[w_V(B)^\top B\, e^{iLt(B_1-B_2)}]$ vanishes by Riemann--Lebesgue. On every facet $\{B_i = B_k\}$ with $\{i,k\} \neq \{1,2\}$, the contrasts $B_i - B_k$ and $B_1 - B_2$ are linearly independent and jointly nondegenerate Gaussian ($\Sigma \succ 0$), so $B_1 - B_2$ has an absolutely continuous conditional distribution given $B_i = B_k$, and $\calF_{V,ik}^0(e^{iLt(B_1-B_2)}) \to 0$ by Riemann--Lebesgue. On the exposed $(1,2)$ facet, however, $B_1 - B_2 \equiv 0$, so the phase is identically $1$, leaving $-b_V = -(d/(rL))\calF_{V,12}^0(1) < 0$ because $1 \le r < K$ makes the open region $\{\chi_{V,12} = 1\}$ nonempty on $\{B_1 = B_2\}$.
+
+For part~(ii), $g_V(zv,\Sigma) = z\,\E_{zv_V}[w_V(B_V)^\top v_V]$ depends only on the marginal vector $B_V \sim \mathcal{N}_K(zv_V, \Sigma_{VV}/L)$. Its likelihood ratio along $z = it$ yields $|g_V(itv,\Sigma)| \le 2\|v_V\|_\infty |t| e^{L d_V t^2/2}$ with $d_V = v_V^\top \Sigma_{VV}^{-1} v_V$. For $Z \sim \mathcal{N}_N(0,\Sigma)$,
+\[
+d - d_V
+= \Var(a^\top Z \mid Z_V)
+= a_{V^c}^\top \big(\Sigma_{V^c V^c} - \Sigma_{V^c V}\Sigma_{VV}^{-1}\Sigma_{V V^c}\big) a_{V^c}.
+\]
+Because $\{1,2\} \not\subseteq V$, $a_{V^c} \neq 0$; because $\Sigma \succ 0$, the Schur complement is positive definite; hence $d - d_V > 0$ strictly.
+\end{proof}
+
+\begin{proof}[Proof of necessity in Theorem~\ref{thm:main}]
+Since $2 \le K < N$, the family $\{V \in \calC : \{1,2\} \subseteq V\}$ has $\binom{N-2}{K-2} \ge 1$ members. Expand \eqref{eq:estimand} at $\mu = itv$ into three pieces:
+\[
+\Psi_\lambda(itv,\Sigma)
+= \sum_{V \supseteq \{1,2\}} p_V(itv) g_V(itv)
+ + \sum_{V \not\supseteq \{1,2\}} p_V(itv) g_V(itv)
+ - \binom{N}{K}^{-1}\sum_{V \in \calC} g_V(itv).
+\]
+By Propositions~\ref{prop:outer_ray} and~\ref{prop:inner_ray}(i), the first sum equals
+\[
+-\left[q^{-2}\sum_{V \supseteq \{1,2\}} c_V b_V + o(1)\right] t^{-2} \exp\!\left(\frac{(q+L)d t^2}{2}\right),
+\qquad C_* := q^{-2}\sum_{V \supseteq \{1,2\}} c_V b_V > 0.
+\]
+By Propositions~\ref{prop:outer_ray} and~\ref{prop:inner_ray}(ii), every term in the second sum has magnitude at most $C_V |t| \exp((q d + L d_V) t^2 / 2)$ with $q d + L d_V < (q+L)d$. Every term in the uniform-pool third sum has exponential rate at most $L d < (q+L)d$ because $q > 0$. Thus both remaining sums are $o(t^{-2} e^{(q+L)d t^2/2})$, and consequently
+\begin{equation}
+\label{eq:psi_asymp}
+\Psi_\lambda(itv,\Sigma)
+= -\big[C_* + o(1)\big]\, t^{-2} \exp\!\left(\frac{(q+L)d t^2}{2}\right)
+\qquad (|t| \to \infty).
+\end{equation}
+If $W \in \mathcal{E}_{\mathrm{known}}(\Sigma)$ were unbiased for $\Psi_\lambda(\cdot,\Sigma)$ on $\R^N$, then $F(z) = \Psi_\lambda(zv,\Sigma)$ on $\R$, and by the identity theorem for entire functions, $F(it) = \Psi_\lambda(itv,\Sigma)$ for all $t \in \R$. Comparing \eqref{eq:psi_asymp} against \eqref{eq:F_bound} yields
+\[
+\big[C_* + o(1)\big]\, t^{-2} \exp\!\left(\frac{(q + L - T)d t^2}{2}\right) \le \E_0[|W|] < \infty.
+\]
+When $q + L > T$, $(q + L - T)d > 0$, so the left-hand side diverges as $|t| \to \infty$, a contradiction.
+\end{proof}
+
+Notice that when $q + L = T$, \eqref{eq:psi_asymp} gives $e^{-Tdt^2/2}\Psi_\lambda(itv,\Sigma) = -[C_* + o(1)]t^{-2} \to 0$, which is completely consistent with the Fourier decay limit \eqref{eq:F_bound}. Thus the necessity argument leaves equality open; attainability at $q + L = T$ must be settled constructively.
+
+% =========================================================================
+\section{Constructing Unbiased Estimators}
+\label{sec:constructions}
+% =========================================================================
+
+We now establish sufficiency in Theorem~\ref{thm:main} across all three settings---strict interior, known-$\Sigma$ equality, and unknown-$\Sigma$ equality---and prove the scope exclusions that sharpen the theorem. Throughout this section, we assume $\lambda > 0$ (as required by $q + L \le T$ since $L \ge 1$) and write
+\[
+n := T - q = \frac{T\lambda}{1+\lambda},
+\qquad b := \sqrt{\frac{\lambda}{T}},
+\qquad c := \frac{1}{\sqrt{T\lambda}}.
+\]
+
+\paragraph{Residual contrasts without knowing $\Sigma$.}
+For known $\Sigma \succ 0$ (any $T \ge 2$), draw two auxiliary vectors $C_1, D \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}_N(0,\Sigma)$ independently of $X_{1:T}$. For unknown $\Sigma \succ 0$ with $T \ge 3$, form the two orthonormal Helmert contrasts of the first three periods,
+\begin{equation}
+\label{eq:helmert}
+C_1 := \frac{X_1 - X_2}{\sqrt{2}},
+\qquad
+D := \frac{X_1 + X_2 - 2X_3}{\sqrt{6}}.
+\end{equation}
+Because the unit vectors $T^{-1/2}\mathbf{1}_T$, $2^{-1/2}(1,-1,0,\dots,0)^\top$, and $6^{-1/2}(1,1,-2,0,\dots,0)^\top$ are mutually orthonormal in $\R^T$, joint Gaussianity of $(X_1,\dots,X_T)$ implies that $(S, C_1, D)$ are mutually independent with $S \sim \mathcal{N}_N(\mu,\Sigma/T)$ and $C_1, D \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}_N(0,\Sigma)$, for every $(\mu,\Sigma) \in \R^N \times \Spp$ \citep[cf.][Proposition~4]{dharamshi2026decomposing}. Notice that in the unknown-$\Sigma$ construction, $\eta := b C_1$ is independent of $S$ (not of individual rows $X_1, X_2, X_3$); because $\Psi_\lambda(\mu,\Sigma)$ depends on the outer screen solely through the marginal law $A \sim \mathcal{N}_N(\mu,\Sigma/q)$, independence from $S$ is all that is needed to match the exact marginal selection law.
+
+Define the outer and inner-side vectors
+\begin{equation}
+\label{eq:AU_split}
+A := S + b C_1,
+\qquad
+U := S - c C_1.
+\end{equation}
+Direct algebra gives $\E[A] = \E[U] = \mu$, $\Cov(A) = (T^{-1} + b^2)\Sigma = \Sigma/q$, $\Cov(U) = (T^{-1} + c^2)\Sigma = \Sigma/n$, and $\Cov(A,U) = (T^{-1} - bc)\Sigma = 0$. By joint Gaussianity, $(A, U, D)$ are mutually independent.
+
+\subsection{Strictly feasible interior (\texorpdfstring{$q + L < T$, i.e., $n > L$}{q + L < T, i.e., n > L})}
+\label{sec:interior}
+
+When $n > L$, put $e := \sqrt{1/L - 1/n} > 0$ and split $U$ using $D$:
+\begin{equation}
+\label{eq:three_way_split}
+B' := U + e D,
+\qquad
+P' := U - \frac{1}{ne}\, D.
+\end{equation}
+Then $\E[B'] = \E[P'] = \mu$, $\Cov(B') = (n^{-1} + e^2)\Sigma = \Sigma/L$,
+\[
+\Cov(P') = \left(\frac{1}{n} + \frac{1}{n^2 e^2}\right)\Sigma = \frac{1}{n - L}\,\Sigma,
+\qquad
+\Cov(B', P') = \left(\frac{1}{n} - \frac{e}{ne}\right)\Sigma = 0,
+\]
+and $\Cov(A, B') = \Cov(A, P') = 0$. By joint Gaussianity, $A$, $B'$, and $P'$ are mutually independent with $A \sim \mathcal{N}_N(\mu,\Sigma/q)$, $B' \sim \mathcal{N}_N(\mu,\Sigma/L)$, and $\E[P'] = \mu$. Consequently, the three-way split estimator
+\begin{equation}
+\label{eq:psi_interior}
+\widehat{\Psi}_{\mathrm{int}} := \sum_{V \in \calC} a_V(A)\, w_V(B')^\top P'
+\end{equation}
+satisfies $\E_{\mu,\Sigma}[\widehat{\Psi}_{\mathrm{int}}] = \sum_{V\in\calC} \E[a_V(A)]\,\E[w_V(B')]^\top \E[P'] = \Psi_\lambda(\mu,\Sigma)$ and has finite variance because $|a_V| \le 1$, $\|w_V\|_1 \le 2$, and $\E[\|P'\|_2^2] < \infty$. Notice explicitly why this split fails at $n = L$: $\Cov(P') = \Sigma/(n-L)$ explodes as $n \downarrow L$. This blow-up is a property of the three-way split \eqref{eq:three_way_split}--\eqref{eq:psi_interior}, not a proof that every unbiased estimator's variance must diverge as $n \downarrow L$.
+
+\subsection{Equality endpoint with known covariance (\texorpdfstring{$q + L = T$}{q + L = T})}
+\label{sec:end_known}
+
+At equality $q + L = T$, we have $n = L$, so $U = S - c C_1 \sim \mathcal{N}_N(\mu, \Sigma/L)$ already has the exact inner signal law and is independent of $A$, leaving zero leftover mean information for a separate Gaussian vector $P'$. Plugging $U$ into both inner ranking and payoff gives, by independence of $A$ and $U$ and Lemma~\ref{lem:stein_facet},
+\begin{equation}
+\label{eq:naive_decomp}
+\E_{\mu,\Sigma}\!\left[\sum_{V \in \calC} a_V(A)\, w_V(U)^\top U\right]
+= \Psi_{\lambda_*}(\mu,\Sigma)
+ + \frac{1}{rL}\sum_{V \in \calC} \sum_{\substack{i,k \in V \\ i < k}} d_{ik}\,\E[a_V(A)]\,\calF_{V,ik}^{\mu}(1).
+\end{equation}
+To remove the second term without evaluating a point mass on observed data, let $V_{ik} := U_i - U_k = (S_i - S_k) - c((C_1)_i - (C_1)_k)$ and condition on the sample mean $S$. Conditional on $S$, $V_{ik} \mid S \sim \mathcal{N}(S_i - S_k,\, c^2 d_{ik})$ with variance $c^2 d_{ik} = d_{ik}/(T\lambda_*) > 0$, so its conditional density at zero is the explicit bounded function
+\[
+f_{V_{ik}\mid S}(0)
+= \sqrt{\frac{T\lambda_*}{2\pi d_{ik}}}\,
+  \exp\!\left(-\frac{T\lambda_*(S_i - S_k)^2}{2 d_{ik}}\right).
+\]
+Furthermore, with $a_{ik} := e_i - e_k$, standard Gaussian regression of $C_1 \sim \mathcal{N}_N(0,\Sigma)$ onto $a_{ik}^\top C_1 = (S_i - S_k)/c$ yields
+\[
+C_1 \mid (S, V_{ik} = 0)
+\sim \mathcal{N}_N\!\left(\frac{S_i - S_k}{c\, d_{ik}}\,\Sigma a_{ik},\;
+\Sigma - \frac{\Sigma a_{ik} a_{ik}^\top \Sigma}{d_{ik}}\right),
+\]
+which depends on $S$ and $\Sigma$ alone, not on $\mu$. Defining the ordinary observable statistic
+\begin{align}
+\widehat{\Psi}_{\mathrm{end}}^{\mathrm{known}}(S)
+&:= \sum_{V \in \calC}\E_{C_1}\big[a_V(A)\, w_V(U)^\top U \mid S\big] \nonumber\\
+&\quad - \frac{1}{rL} \sum_{V \in \calC} \sum_{\substack{i,k \in V \\ i < k}}
+  d_{ik}\, f_{V_{ik}\mid S}(0)\,
+  \E_{C_1}\big[a_V(A)\,\chi_{V,ik}(U) \mid S, V_{ik} = 0\big],
+\label{eq:psi_end_known}
+\end{align}
+we show in Appendix~\ref{app:end_known} via kernel approximation $K_\epsilon(v) = (2\epsilon)^{-1}\ind\{|v|<\epsilon\}$ and dominated convergence that $\E_{\mu,\Sigma}[\widehat{\Psi}_{\mathrm{end}}^{\mathrm{known}}(S)] = \Psi_{\lambda_*}(\mu,\Sigma)$ and $\Var_{\mu,\Sigma}(\widehat{\Psi}_{\mathrm{end}}^{\mathrm{known}}(S)) < \infty$ for every $\mu \in \R^N$. Here $\calF_{V,ik}^{\mu}(1)$ is a deterministic boundary functional, whereas \eqref{eq:psi_end_known} is an ordinary, square-integrable function of $S$ (in fact, because it depends on the data only through the complete sufficient statistic $S$, \eqref{eq:psi_end_known} is already the UMVUE for fixed known $\Sigma$).
+
+\subsection{Equality endpoint with unknown covariance (\texorpdfstring{$q + L = T$, $T \ge 3$}{q + L = T, T >= 3})}
+\label{sec:end_unknown}
+
+When $\Sigma$ is unknown and $T \ge 3$, neither $d_{ik}$ nor $f_{V_{ik}\mid S}(0)$ can be evaluated directly. Instead, form $(S, C_1, D)$ via \eqref{eq:helmert} and exploit two facts: first, $(D_i - D_k)^2$ is an unbiased estimator of $d_{ik}$ independent of $(A,U)$; second, for every angle $\vartheta \in [0, 2\pi)$, the \emph{simultaneous} planar rotation of the entire residual pair across all $N$ coordinates,
+\begin{equation}
+\label{eq:rotation}
+C(\vartheta) := C_1 \cos\vartheta + D \sin\vartheta,
+\qquad
+D(\vartheta) := -C_1 \sin\vartheta + D \cos\vartheta,
+\end{equation}
+preserves the exact joint law $(S, C(\vartheta), D(\vartheta)) \stackrel{d}{=} (S, C_1, D)$ for every $\Sigma \in \Spp$. Rotating all $N$ coordinates by the \emph{same} angle $\vartheta$ is essential: $\Cov(C(\vartheta)_i, C(\vartheta)_j) = (\cos^2\vartheta + \sin^2\vartheta)\Sigma_{ij} = \Sigma_{ij}$, whereas coordinate-wise rotations would distort off-diagonal covariances whenever $\Sigma$ is non-diagonal.
+
+Put $A(\vartheta) := S + b C(\vartheta)$ and $U(\vartheta) := S - c C(\vartheta)$. For any pair $i < k$, define the observable scalars
+\begin{equation}
+\label{eq:angle_scalars}
+\gamma_{ik} := (C_1)_i - (C_1)_k,
+\quad
+\zeta_{ik} := D_i - D_k,
+\quad
+R_{ik} := \sqrt{\gamma_{ik}^2 + \zeta_{ik}^2},
+\quad
+x_{ik} := \frac{S_i - S_k}{c}.
+\end{equation}
+When $R_{ik} > 0$, write $\phi_{ik} := \operatorname{atan2}(\zeta_{ik}, \gamma_{ik})$, so that
+\[
+U(\vartheta)_i - U(\vartheta)_k = c\big(x_{ik} - R_{ik}\cos(\vartheta - \phi_{ik})\big),
+\qquad
+\frac{d}{d\vartheta}\big[U(\vartheta)_i - U(\vartheta)_k\big] = -c\big(D(\vartheta)_i - D(\vartheta)_k\big).
+\]
+Averaging $(D(\vartheta)_i - D(\vartheta)_k)^2 a_V(A(\vartheta))\chi_{V,ik}(U(\vartheta)) K_\epsilon(U(\vartheta)_i - U(\vartheta)_k)$ uniformly over $\vartheta \in [0,2\pi)$ leaves the expectation unchanged by rotational invariance. As $\epsilon \downarrow 0$, the integral vanishes if $|x_{ik}| > R_{ik}$ (no tie occurs on the circle), while if $|x_{ik}| < R_{ik}$ it concentrates on the two simple roots
+\begin{equation}
+\label{eq:two_roots}
+\vartheta_{ik}^{\pm} := \phi_{ik} \pm \arccos\!\left(\frac{x_{ik}}{R_{ik}}\right) \pmod{2\pi}.
+\end{equation}
+At each root, the squared spread $(D(\vartheta)_i - D(\vartheta)_k)^2 = R_{ik}^2 - x_{ik}^2$ divided by the Jacobian $|d[U(\vartheta)_i - U(\vartheta)_k]/d\vartheta| = c\sqrt{R_{ik}^2 - x_{ik}^2}$ cancels the denominator singularity and leaves $\sqrt{R_{ik}^2 - x_{ik}^2}/c$. Dividing by $2\pi$ (the uniform density on $[0,2\pi)$) and $rL$ produces the explicit, covariance-free endpoint estimator
+\begin{equation}
+\label{eq:psi_end_unknown}
+\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}
+:= \sum_{V \in \calC} a_V(A)\, w_V(U)^\top U
+ - \sum_{V \in \calC} \sum_{\substack{i,k \in V \\ i < k}}
+   \frac{\sqrt{(R_{ik}^2 - x_{ik}^2)_+}}{2\pi c r L}
+   \sum_{\vartheta \in \{\vartheta_{ik}^{+}, \vartheta_{ik}^{-}\}}
+   a_V\big(A(\vartheta)\big)\, \chi_{V,ik}\big(U(\vartheta)\big),
+\end{equation}
+where $(u)_+ := \max(u,0)$ and the inner sum is taken to be zero whenever $|x_{ik}| \ge R_{ik}$.
+
+\begin{remark}[Nontrigonometric linear-algebraic evaluation]
+\label{rem:nontrig}
+Expanding $\cos\vartheta_{ik}^{\pm}$ and $\sin\vartheta_{ik}^{\pm}$ gives an algebraically identical expression without inverse trigonometric functions: whenever $|x_{ik}| < R_{ik}$, putting $p_{ik} := \sqrt{R_{ik}^2 - x_{ik}^2}$,
+\begin{equation}
+\label{eq:nontrig_crot}
+C(\vartheta_{ik}^{\pm})
+= \frac{x_{ik}}{R_{ik}^2}(\gamma_{ik} C_1 + \zeta_{ik} D)
+ \pm \frac{p_{ik}}{R_{ik}^2}(-\zeta_{ik} C_1 + \gamma_{ik} D).
+\end{equation}
+We use \eqref{eq:nontrig_crot} as an independent pathwise code check in Section~\ref{sec:numerics}.
+\end{remark}
+
+Appendix~\ref{app:end_unknown} supplies the full proof that $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ is unbiased and square-integrable over $\R^N \times \Spp$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Uniform domination and second moment.} Changing variables to $y = R_{ik}\cos(\vartheta - \phi_{ik})$ shows that the $\epsilon$-smoothed angular average is bounded uniformly in $\epsilon > 0$ by $R_{ik}/(\pi c r L)$, where $\E[R_{ik}^2] = 2 d_{ik} < \infty$.
+\item \emph{Nullity of repeated roots and interfering ties.} The events $\{R_{ik} = 0\}$ and $\{|x_{ik}| = R_{ik}\}$ have probability zero. Conditioning on $(C_1, D, S_i - S_k)$ fixes $\vartheta_{ik}^{\pm}$ and $C(\vartheta_{ik}^{\pm})$; because $\Sigma \succ 0$, every other pair contrast of $S$ retains strictly positive conditional variance, while $A(\vartheta_{ik}^{\pm})_i - A(\vartheta_{ik}^{\pm})_k = (1+\lambda_*)(S_i - S_k) \neq 0$ almost surely. Hence triple ties in $U(\vartheta_{ik}^{\pm})$ and any rank ties in $A(\vartheta_{ik}^{\pm})$ have probability zero.
+\end{itemize}
+Algorithm~\ref{alg:endpoint} summarizes the exact computational procedure; it requires no knowledge of $\mu$ or $\Sigma$.
+
+\begin{algorithm}[!htbp]
+\caption{Unknown-covariance unbiased estimator $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ at equality $q + L = T$ ($T \ge 3$)}
+\label{alg:endpoint}
+\begin{algorithmic}[1]
+\Require Panel $X_1,\dots,X_T \in \R^N$; dimensions $2 \le K < N$, $1 \le r < K$, $1 \le L < T$ with $T \ge 3$.
+\Ensure Realization of $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ unbiased for $\Psi_{\lambda_*}(\mu,\Sigma)$ where $\lambda_* = L/(T-L)$.
+\State Set $\lambda_* \gets L/(T-L)$, $b \gets \sqrt{\lambda_*/T}$, $c \gets 1/\sqrt{T\lambda_*}$, and $C \gets \binom{N}{K}$.
+\State Compute $S \gets T^{-1}\sum_{t=1}^T X_t$, $C_1 \gets (X_1 - X_2)/\sqrt{2}$, $D \gets (X_1 + X_2 - 2X_3)/\sqrt{6}$.
+\State Set $A \gets S + b C_1$ and $U \gets S - c C_1$.
+\State Initialize $\widehat{\Psi} \gets \sum_{V \in \calC} a_V(A)\, w_V(U)^\top U$.
+\For{each pair $1 \le i < k \le N$}
+  \State $\gamma \gets (C_1)_i - (C_1)_k$, \; $\zeta \gets D_i - D_k$, \; $R^2 \gets \gamma^2 + \zeta^2$, \; $x \gets (S_i - S_k)/c$.
+  \If{$x^2 < R^2$}
+    \State $p \gets \sqrt{R^2 - x^2}$.
+    \State Form $C^{(+)}$ and $C^{(-)}$ via \eqref{eq:nontrig_crot} (equivalently \eqref{eq:rotation} at $\vartheta_{ik}^{\pm}$ in \eqref{eq:two_roots}).
+    \For{$C^{\mathrm{rot}} \in \{C^{(+)}, C^{(-)}\}$}
+      \State $A^{\mathrm{rot}} \gets S + b C^{\mathrm{rot}}$, \; $U^{\mathrm{rot}} \gets S - c C^{\mathrm{rot}}$, \; $u_{\mathrm{tie}} \gets \frac{1}{2}(U^{\mathrm{rot}}_i + U^{\mathrm{rot}}_k)$.
+      \State Evaluate $M \gets \sum_{V \in \calC : \{i,k\} \subseteq V} a_V(A^{\mathrm{rot}})\,\ind\{\#\{m \in V\setminus\{i,k\} : U^{\mathrm{rot}}_m > u_{\mathrm{tie}}\} = r-1\}$.
+      \State $\widehat{\Psi} \gets \widehat{\Psi} - \dfrac{p}{2\pi c r L}\, M$.
+    \EndFor
+  \EndIf
+\EndFor
+\State \Return $\widehat{\Psi}$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Completeness, UMVU existence, and residual degrees of freedom}
+\label{sec:umvu}
+
+In the full Gaussian model \eqref{eq:dgp} over $\R^N \times \Spp$, the joint density forms a canonical exponential family with natural parameters $(\Sigma^{-1}\mu,\, -\tfrac{1}{2}\Sigma^{-1})$ ranging over $\R^N \times (-\Spp)$, an open subset of $\R^N \times \mathbb{S}^N$, and sufficient statistic $T_{\mathrm{suff}} = \big(\sum_{t=1}^T X_t,\, \sum_{t=1}^T X_t X_t^\top\big)$. As verified in Appendix~\ref{app:completeness}, openness of the natural parameter space implies that $T_{\mathrm{suff}}$ is \emph{complete} for every $T \ge 1$ and $N \ge 1$---even when $T < N$ and the sample scatter matrix is singular. By the Rao--Blackwell and Lehmann--Scheff\'e theorems \citep{lehmann1998theory}, conditioning any finite-variance unbiased estimator ($\widehat{\Psi}_{\mathrm{int}}$ for $q + L < T$, or $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ for $q + L = T$) on $T_{\mathrm{suff}}$ yields the unique UMVUE.
+
+We emphasize, however, that $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ in Algorithm~\ref{alg:endpoint} is \emph{not} itself the UMVUE. Even at $T = 3$, its leading term $\sum_V a_V(A) w_V(U)^\top U$ uses only the single orientation $\vartheta = 0$ rather than averaging over $O(2)$; and when $T > 3$, Algorithm~\ref{alg:endpoint} uses only a 2-dimensional slice $(C_1, D)$ of the $(T-1)$-dimensional residual subspace rather than integrating over the Stiefel manifold of orthonormal residual pairs. While averaging Algorithm~\ref{alg:endpoint} over multiple random orthonormal pairs drawn from the residual subspace (or integrating the leading term over $\vartheta$) preserves unbiasedness and reduces variance, we keep the theoretical UMVU property strictly distinct from the explicit single-pair statistic tested in Section~\ref{sec:numerics}.
+
+\subsection{Exclusions, counterexamples, and the one-stage \texorpdfstring{$L = 0$}{L = 0} contrast}
+\label{sec:exclusions}
+
+The following proposition demonstrates that every structural hypothesis of Theorem~\ref{thm:main}---nontrivial outer and inner dimensions, positive definiteness of $\Sigma$, and the genuine two-stage structure---is essential.
+
+\begin{proposition}[Boundary exclusions and counterexamples]
+\label{prop:exclusions}
+Under the Gaussian panel model \eqref{eq:dgp}:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+\item \textbf{Degenerate dimensions.} If $K = N$ or $r = K$, then $\Psi_\lambda(\mu,\Sigma) \equiv 0$ for all $(\mu,\Sigma)$ and all $\lambda \ge 0$, so the zero statistic is unbiased at $\lambda = 0$.
+\item \textbf{Singular rank-one covariance.} Suppose $\Sigma = \sigma^2 \mathbf{1}_N \mathbf{1}_N^\top$ ($\sigma > 0$). Then for every $\mu \in \R^N$ and any $T \ge 1$, the observable plug-in statistic $\sum_{V \in \calC} a_V(S)\, w_V(S)^\top S$ equals $\Psi_0(\mu,\Sigma)$ deterministically (with zero variance) under any fixed tie-breaking rule.
+\item \textbf{One-stage active selection (why $L = 0$ cannot be substituted into \eqref{eq:boundary}).} Consider the one-stage target without inner selection, $\Phi_\lambda(\mu,\Sigma) := \E_{\mu,\Sigma}[w_{\mathrm{top}_K}(A)]^\top \mu$, where $[w_{\mathrm{top}_K}(x)]_i := K^{-1}\ind\{i \in \topK(x)\} - N^{-1}$ and $1 \le K < N$. For fixed known $\Sigma \in \Spp$ (any $T \ge 1$), or simultaneously over all unknown $\Sigma \in \Spp$ with $T \ge 2$, an integrable unbiased estimator of $\Phi_\lambda$ exists if and only if the \emph{strict} inequality $\lambda > 0$ ($q < T$) holds.
+\end{enumerate}
+\end{proposition}
+
+Part~(ii) shows that full positive definiteness $\Sigma \succ 0$ cannot be weakened to arbitrary positive semidefinite covariance $\Sigma \succeq 0$: under pure common shocks, all pairwise spreads $X_{t,i} - X_{t,j} = \mu_i - \mu_j$ are noiseless, so hard-screen evaluation is exact. Part~(iii), proved in Appendix~\ref{app:exclusions}, explains why our attained equality $q + L = T$ does not contradict the strict one-stage boundary of \citet{shah2026holdout}: for $\Phi_0$, the piecewise Stein identity produces a strictly negative constant limit $\lim_{|t|\to\infty} e^{-Tdt^2/2}\Phi_0(itv,\Sigma) < 0$ with \emph{no} $t^{-2}$ decay, which directly violates the Fourier decay limit \eqref{eq:F_bound}. Thus attainment at equality in Theorem~\ref{thm:main} genuinely relies on the outer gate's corner attenuation.
+
+% =========================================================================
+\section{Numerical Verification and the Cost of Unbiasedness}
+\label{sec:numerics}
+% =========================================================================
+
+Our numerical study addresses two separate questions: (i) whether Algorithm~\ref{alg:endpoint} and the interior split \eqref{eq:psi_interior} behave as proved under finite-sample simulation across correlated and uncorrelated designs, and (ii) what estimation-risk cost (in single-panel SD and RMSE) is paid to eliminate bias on the \emph{same} target. Throughout, all returns, biases, SDs, RMSEs, and Monte Carlo standard errors (MCSEs) are reported in basis points per period ($1\,\bp = 10^{-4}$), and MSEs in $\bp^2$. Simulations check implementation correctness and local finite-sample risk; they do not prove the global unbiasedness or necessity assertions of Theorem~\ref{thm:main}.
+
+\subsection{Design, independent references, and calibration check}
+\label{sec:calibration}
+
+We first evaluate four baseline configurations spanning $N \in \{3,4,5\}$ and correlation levels $\rho \in \{0, 0.35, 0.65\}$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Cell~0}: $(N,K,r,T,L) = (3,2,1,120,1)$, $\rho = 0$, $\lambda_* = 1/119 \approx 0.0084$; $\mu = (0.04, 0, 0)$, $\sigma = (0.03, 0.015, 0.09)$.
+\item \textbf{Cell~1}: $(N,K,r,T,L) = (4,3,1,7,2)$, $\rho = 0.35$, $\lambda_* = 0.4$;\\
+$\mu = (0.04, 0.012, 0.008, -0.005)$, $\sigma = (0.025, 0.055, 0.032, 0.080)$.
+\item \textbf{Cell~2}: $(N,K,r,T,L) = (4,3,2,7,2)$, same $(\mu,\sigma,\rho)$ and $\lambda_* = 0.4$ as Cell~1.
+\item \textbf{Cell~3}: $(N,K,r,T,L) = (5,4,2,8,3)$, $\rho = 0.65$, $\lambda_* = 0.6$;\\
+$\mu = (0.045, 0.020, 0.008, 0.007, -0.020)$, $\sigma = (0.030, 0.047, 0.028, 0.075, 0.038)$.
+\end{itemize}
+In all cells $\Sigma_{ij} = \sigma_i \sigma_j \rho^{|i-j|}$. At each cell, we evaluate two distinct noise regimes---the equality boundary ($\lambda = \lambda_*$) and a strictly interior point ($\lambda = 2\lambda_*$)---using $M = 240{,}000$ independent Gaussian draws of $(S, C_1, D)$ per regime (fixed PCG64 streams). At equality, two estimators are computed on the \emph{exact same} $240{,}000$ draws (common random numbers): the full angular estimator $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ (\texttt{corrected}) and an ablation negative control $\sum_V a_V(A) w_V(U)^\top U$ (\texttt{omit\_facet}) that drops the angular facet correction. At the interior regime $\lambda = 2\lambda_*$, a separate independent stream of $240{,}000$ draws evaluates the three-way split $\widehat{\Psi}_{\mathrm{int}}$ for the changed target $\Psi_{2\lambda_*}$.
+
+Two independent numerical pipelines---neither of which uses the facet or angular formula---compute reference values $\theta = \Psi_\lambda(\mu,\Sigma)$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+\item \emph{Split-rank randomized QMC}: Two separate scrambled Sobol streams ($12$ independent scrambles of $2^{16} = 65{,}536$ points each) separately estimate the outer centered probabilities $\E[a_V(A)]$ and inner active payoffs $g_V = \E[w_V(B)]^\top \mu$, reporting the between-scramble standard error (Ref SE).
+\item \emph{Deterministic Gauss--Legendre quadrature}: Partitioning each ranking event by the largest excluded score yields $N - 1$ linearly independent contrasts; Cholesky triangular conditioning maps the Gaussian orthant onto $[0,1]^{N-2}$, integrated with tensor Gauss--Legendre rules of orders $48$, $96$, and $144$ (Appendix~\ref{app:oracle}).
+\end{enumerate}
+Across all eight $(\text{cell}, \text{regime})$ settings in the baseline design, the QMC and order-144 deterministic references agree to within $0.013\,\bp$ (maximum absolute difference $1.30 \times 10^{-6}$ in decimal units), and order-48 to order-144 quadrature drift never exceeds $5.1 \times 10^{-4}\,\bp$ (a convergence diagnostic, not a certified error enclosure). In addition, the nontrigonometric implementation \eqref{eq:nontrig_crot} agrees with the trigonometric root code to within $1.4 \times 10^{-17}$ across $400$ independent paths.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Calibration and estimation-risk metrics across all 12 rows of the four baseline designs ($M = 240{,}000$ replications per regime).} All level, bias, MCSE, SD, and RMSE entries are in basis points per period ($\bp$); MSE is in $\bp^2$. At equality ($\lambda = \lambda_*$), Corrected ($\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$) and Omit facet share the exact same $240{,}000$ draws. Interior ($\lambda = 2\lambda_*$) uses a separate stream for the different target $\Psi_{2\lambda_*}$. Here $z = (\bar Z - \theta_{\mathrm{QMC}})/\sqrt{\MCSE^2 + \text{Ref SE}^2}$, where $\text{Ref SE} \le 0.013\,\bp$ in every row.}
+\label{tab:orig_12rows}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Cell $(N,K,r;T,L)$ & Regime / Method & QMC & Quad$_{144}$ & Mean & Bias & MCSE & $z$ & SD & RMSE & MSE \\
+ & & ($\bp$) & ($\bp$) & ($\bp$) & ($\bp$) & ($\bp$) & & ($\bp$) & ($\bp$) & ($\bp^2$) \\
+\midrule
+Cell 0 & End / Corrected & $36.46$ & $36.46$ & $36.45$ & $-0.008$ & $0.366$ & $-0.02$ & $179.50$ & $179.50$ & $32{,}221$ \\
+$(3,2,1;120,1)$ & End / Omit facet & $36.46$ & $36.46$ & $-15.97$ & $-52.422$ & $0.409$ & $-128.32$ & $200.13$ & $206.89$ & $42{,}802$ \\
+$\lambda_* = 0.0084$ & Int / 3-way split & $36.45$ & $36.46$ & $35.60$ & $-0.850$ & $0.618$ & $-1.38$ & $302.74$ & $302.74$ & $91{,}649$ \\
+\midrule
+Cell 1 & End / Corrected & $26.80$ & $26.80$ & $26.91$ & $+0.117$ & $0.361$ & $+0.32$ & $176.78$ & $176.78$ & $31{,}251$ \\
+$(4,3,1;7,2)$ & End / Omit facet & $26.80$ & $26.80$ & $-19.39$ & $-46.187$ & $0.233$ & $-197.80$ & $114.29$ & $123.27$ & $15{,}194$ \\
+$\lambda_* = 0.4$ & Int / 3-way split & $26.65$ & $26.64$ & $27.62$ & $+0.974$ & $0.514$ & $+1.89$ & $251.89$ & $251.89$ & $63{,}450$ \\
+\midrule
+Cell 2 & End / Corrected & $6.53$ & $6.54$ & $6.55$ & $+0.014$ & $0.224$ & $+0.06$ & $109.87$ & $109.87$ & $12{,}071$ \\
+$(4,3,2;7,2)$ & End / Omit facet & $6.53$ & $6.54$ & $-13.09$ & $-19.629$ & $0.153$ & $-128.60$ & $74.76$ & $77.30$ & $5{,}975$ \\
+$\lambda_* = 0.4$ & Int / 3-way split & $6.71$ & $6.71$ & $6.33$ & $-0.385$ & $0.298$ & $-1.29$ & $146.13$ & $146.13$ & $21{,}353$ \\
+\midrule
+Cell 3 & End / Corrected & $-26.81$ & $-26.82$ & $-26.86$ & $-0.045$ & $0.137$ & $-0.33$ & $67.15$ & $67.15$ & $4{,}510$ \\
+$(5,4,2;8,3)$ & End / Omit facet & $-26.81$ & $-26.82$ & $-20.32$ & $+6.486$ & $0.094$ & $+68.86$ & $45.90$ & $46.36$ & $2{,}149$ \\
+$\lambda_* = 0.6$ & Int / 3-way split & $-21.98$ & $-21.97$ & $-21.98$ & $-0.005$ & $0.213$ & $-0.02$ & $104.20$ & $104.20$ & $10{,}859$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:orig_12rows} confirms the theoretical calibration across all four baseline designs. Every corrected endpoint mean lies within $0.33$ combined standard errors of the independent reference, and every interior three-way split mean lies within $1.90$ standard errors. By contrast, omitting the facet term produces large, statistically decisive biases in both directions: $-52.42\,\bp$, $-46.19\,\bp$, and $-19.63\,\bp$ in Cells~0--2, and $+6.49\,\bp$ in Cell~3 ($|z| \ge 68.9$).
+
+\subsection{The estimation-risk cost of exact unbiasedness}
+\label{sec:risk_cost}
+
+Calibration of the simulation average over $M = 240{,}000$ draws answers a completely different question from the precision of an estimator applied to a \emph{single} panel. In Cell~3 at equality, for instance, the MCSE of the $240{,}000$-draw average is $0.137\,\bp$, whereas the single-panel standard deviation of $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ is $s = 67.15\,\bp$---roughly $2.5$ times the target magnitude $|\Psi_{0.6}| = 26.81\,\bp$. Across Cells~0--3, single-panel SD ranges from $67.15\,\bp$ to $179.50\,\bp$, exceeding $|\Psi_{\lambda_*}|$ by factors of $2.5$ to $16.8$.
+
+To quantify the risk cost of exact bias removal on the \emph{same} target $\theta = \Psi_{\lambda_*}(\mu,\Sigma)$ and the \emph{same} data, let $Z_{\mathrm{corr},m}$ and $Z_{\mathrm{omit},m}$ ($m = 1,\dots,M$) denote the paired realizations of $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}$ and the omitted-facet negative control on the $m$-th simulated panel. With sample standard deviation $s$ (denominator $M-1$) and fixed reference $\theta$, the empirical MSE satisfies
+\[
+\widehat{\MSE}
+= \frac{1}{M}\sum_{m=1}^M (Z_m - \theta)^2
+= \frac{M-1}{M} s^2 + (\bar Z - \theta)^2,
+\qquad
+\widehat{\RMSE} = \sqrt{\widehat{\MSE}}.
+\]
+Because the two estimators share common random numbers, we replay the exact seeded baseline streams (verifying agreement with the baseline summary metrics to $< 10^{-15}$) to obtain the exact paired squared-error difference
+\[
+\Delta_m := (Z_{\mathrm{corr},m} - \theta)^2 - (Z_{\mathrm{omit},m} - \theta)^2,
+\qquad
+\widehat{\Delta\MSE} = \frac{1}{M}\sum_{m=1}^M \Delta_m,
+\]
+its paired standard error $s_\Delta/\sqrt{M}$, and the paired delta-method standard error for $\widehat{\Delta\RMSE} = \widehat{\RMSE}_{\mathrm{corr}} - \widehat{\RMSE}_{\mathrm{omit}}$. (Replacing $\theta_{\mathrm{QMC}}$ by $\theta_{\mathrm{Quad}_{144}}$ changes $\widehat{\Delta\MSE}$ by less than $0.1\,\bp^2$ in every cell; recall that $\text{Ref SE} \le 0.012\,\bp$ at equality is negligible relative to single-panel SD.)
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Exact paired estimation-risk comparison at equality ($\lambda = \lambda_*$, same target, same $M = 240{,}000$ panels).} Differences are Corrected minus Omit facet, so positive values indicate higher risk for the unbiased estimator. Facet SD is the single-panel standard deviation of the subtracted angular correction $Z_{\mathrm{omit}} - Z_{\mathrm{corr}}$, and Corr is the sample correlation between $Z_{\mathrm{corr}}$ and $Z_{\mathrm{omit}}$. Rows S1* and S2* are the post-review exploratory designs from Section~\ref{sec:supp}.}
+\label{tab:paired_risk}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Design & $(N,K,r;T,L,\rho)$ & $\RMSE_{\mathrm{corr}}$ & $\RMSE_{\mathrm{omit}}$ & $\Delta\RMSE$ (SE) & $\Delta\MSE$ (SE) & $z_{\Delta\MSE}$ & Ratio & Corr & Facet SD \\
+ & & ($\bp$) & ($\bp$) & ($\bp$) & ($\bp^2$) & & & & ($\bp$) \\
+\midrule
+Cell 0 & $(3,2,1;120,1,0.00)$ & $179.50$ & $206.89$ & $-27.38$ ($0.50$) & $-10{,}581$ ($194$) & $-54.7$ & $0.868$ & $0.521$ & $186.60$ \\
+Cell 1 & $(4,3,1;7,2,0.35)$ & $176.78$ & $123.27$ & $+53.51$ ($0.29$) & $+16{,}056$ ($97$) & $+166.2$ & $1.434$ & $0.709$ & $125.12$ \\
+Cell 2 & $(4,3,2;7,2,0.35)$ & $109.87$ & $77.30$ & $+32.57$ ($0.16$) & $+6{,}096$ ($32$) & $+192.8$ & $1.421$ & $0.749$ & $73.17$ \\
+Cell 3 & $(5,4,2;8,3,0.65)$ & $67.15$ & $46.36$ & $+20.80$ ($0.08$) & $+2{,}361$ ($11$) & $+223.8$ & $1.449$ & $0.842$ & $37.72$ \\
+\midrule
+S1* & $(5,3,2;8,3,+0.65)$ & $88.99$ & $58.58$ & $+30.42$ ($0.10$) & $+4{,}489$ ($19$) & $+233.4$ & $1.519$ & $0.777$ & $57.05$ \\
+S2* & $(5,3,2;8,3,-0.35)$ & $120.40$ & $72.82$ & $+47.58$ ($0.13$) & $+9{,}194$ ($34$) & $+274.1$ & $1.653$ & $0.775$ & $78.81$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:paired_risk} and Figure~\ref{fig:risk} reveal a sharp, systematic trade-off:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item In \textbf{three of the four} baseline cells (Cells~1, 2, and 3), adding the angular facet correction \emph{increases} single-panel RMSE by $42\%$--$45\%$ ($\Delta\RMSE$ from $+20.80\,\bp$ to $+53.51\,\bp$, $z_{\Delta\MSE} \in [+166, +224]$). Eliminating a bias of $6.5$--$46.2\,\bp$ injects additional variance whose root exceeds the bias removed.
+\item In \textbf{Cell~0} ($T = 120, L = 1, \lambda_* = 1/119$), the opposite occurs: the angular correction not only eliminates $-52.42\,\bp$ of bias but also \emph{reduces} single-panel SD from $200.13\,\bp$ to $179.50\,\bp$, cutting RMSE by $27.38\,\bp$ ($-13.2\%$, $z_{\Delta\MSE} = -54.7$). Because $c = 1/\sqrt{T\lambda_*} = \sqrt{(T-L)/(TL)} \approx 1.00$, the raw plug-in spread $|U_i - U_k|/2$ is large and strongly positively correlated with its own facet correction, so subtracting the correction cancels part of the plug-in noise.
+\item We emphasize two disciplinary boundaries on interpretation. First, \texttt{omit\_facet} is a same-target ablation control built on the randomized split $(A,U)$; it is \emph{not} an unrandomized hard-screen backtest. Second, we do \emph{not} compare the interior split ($\lambda = 2\lambda_*$) against the boundary estimator ($\lambda = \lambda_*$) as competing estimators of one parameter: changing $\lambda$ shifts the estimand itself (e.g., in Cell~3, $\Psi_{0.6} = -26.81\,\bp$ vs.\ $\Psi_{1.2} = -21.98\,\bp$). Likewise, a standard temporal sample-splitting benchmark does not evaluate the exact same continuous $(q,L)$ policy under the same total information budget $T$ unless $q$ is an integer leaving strictly $T - q > L$ whole periods.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_risk_tradeoff.pdf}
+\caption{\textbf{Bias elimination versus single-panel estimation risk at the equality boundary ($\lambda = \lambda_*$).} All comparisons are paired on the exact same target $\Psi_{\lambda_*}$ and the exact same $M = 240{,}000$ Gaussian panels per design. S1* and S2* denote the post-review exploratory designs with $N=5, K=3, r=2, T=8, L=3$. (a) Absolute bias drops to simulation noise ($<0.16\,\bp$) under the angular estimator. (b) Single-panel RMSE equals SD for the unbiased estimator and exceeds the biased omitted-facet control in five of six designs (Cells~1--3 and S1*--S2*), while falling below it in Cell~0.}
+\label{fig:risk}
+\end{figure}
+
+\subsection{Post-review exploratory check: dropping two assets (\texorpdfstring{$N = 5, K = 3$}{N = 5, K = 3})}
+\label{sec:supp}
+
+Every configuration in the baseline four-cell design drops only a single candidate ($K = N - 1$). To test the theory and implementation when multiple candidates are excluded ($N - K = 2$, yielding $\binom{5}{3} = 10$ pools instead of $5$) and under alternating-sign correlations, we added a post-review exploratory check---explicitly separated from the baseline four-cell design---holding Cell~3's mean vector $\mu = (0.045, 0.020, 0.008, 0.007, -0.020)$, marginal standard deviations $\sigma = (0.030, 0.047, 0.028, 0.075, 0.038)$, and $(r, T, L) = (2, 8, 3)$ ($\lambda_* = 0.6$) fixed while setting $K = 3$ under two AR(1) correlation matrices $\Sigma_{ij} = \sigma_i\sigma_j\rho^{|i-j|}$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+\item \textbf{Case S1*} ($\rho = +0.65$): $\lambda_{\min}(\Sigma) = 2.79 \times 10^{-4} > 0$, condition number $26.60$.
+\item \textbf{Case S2*} ($\rho = -0.35$): $\lambda_{\min}(\Sigma) = 5.72 \times 10^{-4} > 0$, condition number $10.54$.
+\end{itemize}
+Both cases used pre-specified seed \texttt{20261218}, $M = 240{,}000$ draws per regime, $12 \times 2^{16}$ split-rank scrambled Sobol QMC, order-$48/96/144$ deterministic Gauss--Legendre quadrature, and $200$-path nontrigonometric plus shift/permutation invariance checks (maximum pathwise discrepancy $1.39 \times 10^{-17}$; shift invariance $< 5.6 \times 10^{-16}$; permutation invariance $< 1.4 \times 10^{-17}$).
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Post-review exploratory check: dropping two assets ($N=5, K=3, r=2, T=8, L=3$, $M=240{,}000$).} Units and conventions match Table~\ref{tab:orig_12rows}. Both $\lambda = 0.6$ (equality) and $\lambda = 1.2$ (interior) are shown; QMC and order-144 quadrature agree to within $0.009\,\bp$ across all four targets.}
+\label{tab:supp_n5k3}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Case ($\rho$) & Regime / Method & QMC & Quad$_{144}$ & Mean & Bias & MCSE & $z$ & SD & RMSE & MSE \\
+ & & ($\bp$) & ($\bp$) & ($\bp$) & ($\bp$) & ($\bp$) & & ($\bp$) & ($\bp$) & ($\bp^2$) \\
+\midrule
+S1* & End / Corrected & $-20.53$ & $-20.52$ & $-20.37$ & $+0.157$ & $0.182$ & $+0.86$ & $88.99$ & $88.99$ & $7{,}920$ \\
+($\rho = +0.65$) & End / Omit facet & $-20.53$ & $-20.52$ & $-15.34$ & $+5.185$ & $0.119$ & $+43.36$ & $58.35$ & $58.58$ & $3{,}431$ \\
+ & Int / 3-way split & $-18.72$ & $-18.72$ & $-18.43$ & $+0.290$ & $0.245$ & $+1.18$ & $119.98$ & $119.98$ & $14{,}396$ \\
+\midrule
+S2* & End / Corrected & $-14.75$ & $-14.76$ & $-14.71$ & $+0.041$ & $0.246$ & $+0.17$ & $120.40$ & $120.40$ & $14{,}497$ \\
+($\rho = -0.35$) & End / Omit facet & $-14.75$ & $-14.76$ & $-10.97$ & $+3.783$ & $0.148$ & $+25.41$ & $72.73$ & $72.82$ & $5{,}303$ \\
+ & Int / 3-way split & $-11.78$ & $-11.79$ & $-12.11$ & $-0.324$ & $0.334$ & $-0.97$ & $163.57$ & $163.57$ & $26{,}756$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:supp_n5k3} and the bottom two rows of Table~\ref{tab:paired_risk} confirm the same two phenomena when two assets are excluded and correlations alternate in sign. First, the angular estimator matches both independent references within $0.86$ standard errors (S1*: $z = +0.86$; S2*: $z = +0.17$), while omitting the facet creates $+5.19\,\bp$ ($z = +43.4$) and $+3.78\,\bp$ ($z = +25.4$) bias. Second, bias removal again inflates single-panel RMSE substantially: by $+51.9\%$ in S1* ($88.99$ vs.\ $58.58\,\bp$) and by $+65.3\%$ in S2* ($120.40$ vs.\ $72.82\,\bp$). Moving from positive correlation ($\rho = +0.65$) to alternating correlation ($\rho = -0.35$) increases adjacent pairwise spread variances $d_{i,i+1} = \sigma_i^2 + \sigma_{i+1}^2 - 2\rho\sigma_i\sigma_{i+1}$, which directly enlarges the residual radii $R_{ik}$ in \eqref{eq:psi_end_unknown} and raises single-panel SD from $88.99\,\bp$ to $120.40\,\bp$.
+
+\subsection{Computational scaling}
+\label{sec:scaling}
+
+The reference implementation evaluates Algorithm~\ref{alg:endpoint} by explicitly enumerating all $\binom{N}{K}$ pools in $\calC$ and all $\binom{N}{K}\binom{K}{2}$ pair-pool facet indicators. On a single CPU thread, this takes $0.016\,\text{ms}$ per panel at $(N,K) = (5,4)$ ($5$ pools, $30$ facet terms), $0.013\,\text{ms}$ at $(5,3)$ ($10$ pools, $30$ terms), $0.518\,\text{ms}$ at $(10,5)$ ($252$ pools, $2{,}520$ terms), and $2.49\,\text{ms}$ at $(12,6)$ ($924$ pools, $13{,}860$ terms). Direct enumeration becomes intractable once $\binom{N}{K}$ grows large (e.g., $\binom{30}{15} > 1.5 \times 10^8$).
+
+\begin{remark}[Polynomial-time evaluation via hypergeometric counting]
+\label{rem:hypergeom}
+The combinatorial loop in Line~12 of Algorithm~\ref{alg:endpoint} can be eliminated without changing a single algebraic value. Writing $V^*(\vartheta) := \topK(A(\vartheta))$, the uniform-pool sum counts how many $K$-subsets containing $\{i,k\}$ place exactly $r - 1$ members strictly above the tie value $u_{\mathrm{tie}} = U(\vartheta)_i = U(\vartheta)_k$. Letting $m_{ik}(\vartheta) := \#\{m \notin \{i,k\} : U(\vartheta)_m > u_{\mathrm{tie}}\}$, this count collapses to a single binomial product:
+\begin{equation}
+\label{eq:hypergeom}
+\begin{aligned}
+\sum_{\substack{V \in \calC \\ \{i,k\} \subseteq V}}
+  a_V\big(A(\vartheta)\big)\,\chi_{V,ik}\big(U(\vartheta)\big)
+&= \ind\big\{\{i,k\} \subseteq V^*(\vartheta)\big\}\,\chi_{V^*(\vartheta),ik}\big(U(\vartheta)\big) \\
+&\quad - \binom{N}{K}^{-1} \binom{m_{ik}(\vartheta)}{r-1}\binom{N - 2 - m_{ik}(\vartheta)}{K - r - 1},
+\end{aligned}
+\end{equation}
+with $\binom{a}{b} = 0$ outside $0 \le b \le a$, and an analogous rank-weight sum collapses the uniform-pool average in the leading term. Evaluating \eqref{eq:hypergeom} over all $\binom{N}{2}$ pairs requires $O(N^3)$ operations per panel rather than $O(\binom{N}{K}\binom{K}{2})$. Even so, $O(N^3)$ remains expensive when $N$ reaches hundreds or thousands of candidates, and we make no claim of large-universe scalability without separate numerical benchmarking.
+\end{remark}
+
+% =========================================================================
+\section{Discussion}
+\label{sec:discussion}
+% =========================================================================
+
+Returning to the opening question: when can a single $T$-period archive yield an exact, globally unbiased estimate of how much an outer shortlist improves a fresh $L$-period inner ranking over a uniformly drawn shortlist? Within the independent Gaussian panel model with positive definite cross-sectional covariance, the answer is sharp and complete: exact unbiased evaluation is possible if and only if the outer effective information $q = T/(1+\lambda)$ and the inner lookback $L$ satisfy $q + L \le T$, with $T \ge 3$ sufficing when $\Sigma$ is unknown. Unperturbed hard screening ($\lambda = 0$) lies strictly outside this region. Remarkably, equality $q + L = T$---where zero mean information remains for an independent payoff view---is attainable with finite variance by turning the singular Gaussian boundary term into a bounded conditional density (known $\Sigma$) or a two-root simultaneous residual rotation (unknown $\Sigma$).
+
+Our numerical risk audit highlights a decisive practical trade-off alongside this theoretical characterization. Exact unbiasedness at the boundary is not free: in five of six correlated and uncorrelated designs (Cells~1--3 and exploratory cases S1*--S2*), eliminating bias with the single-pair angular estimator increases single-panel RMSE by $42\%$--$65\%$ relative to the biased omitted-facet control on the same target, and in all six designs single-panel SD is several times larger than $|\Psi_{\lambda_*}|$. Part of this variance is an artifact of using only one residual pair $(C_1, D)$ and a single orientation $\vartheta = 0$ for the leading term; when $T > 3$, averaging Algorithm~\ref{alg:endpoint} over random orthonormal pairs in the $(T-1)$-dimensional residual subspace moves monotonically toward the UMVUE without sacrificing exact unbiasedness. Even the UMVUE, however, need not dominate regularized biased estimators under squared-error loss---mirroring the sharp bias--variance separation established by \citet{shah2026holdout} for one-stage evaluation.
+
+The scope of Theorem~\ref{thm:main} is deliberately narrow. The theorem relies on exact Gaussianity, independent periods, fixed finite $N$, positive definite covariance, and arithmetic additive payoffs. It does not solve empirical stock-market delisting or survivorship bias, return forecasting, heavy-tailed or serially dependent dynamics, transaction costs, or portfolio profitability; nor does it certify confidence interval coverage near ranking ties or settle unknown covariance at $T = 2$ or general singular covariance matrices.
+
+A clear priority question emerges for follow-up work: \emph{inside the feasible region $q + L \le T$, when is the variance cost of exact unbiasedness worth paying compared with biased or regularized estimators---or partial Rao--Blackwellization over the residual subspace---evaluated on the exact same nested target $\Psi_\lambda$?} Answering that risk question, together with resolving unknown-covariance attainability at $T = 2$ and studying non-Gaussian perturbations, would bridge the exact finite-sample boundary established here and practical policy evaluation.
+
+% =========================================================================
+% References
+% =========================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% =========================================================================
+% Appendices
+% =========================================================================
+\clearpage
+\appendix
+
+\section{Complete Proofs for Necessity}
+\label{app:necessity}
+
+Throughout Appendix~\ref{app:necessity}, fix $\Sigma \in \Spp$, $N \ge 3$, $2 \le K < N$, $1 \le r < K$, $1 \le L < T$, and $\lambda \ge 0$, with $q = T/(1+\lambda) > 0$. Set $a := e_1 - e_2$, $v := \Sigma a$, and $d := a^\top \Sigma a = v^\top \Sigma^{-1} v > 0$.
+
+\subsection{Proof of Lemma~\ref{lem:entire_bound}}
+\label{app:entire_bound}
+
+Under $\mu = zv$ ($z \in \R$), the joint likelihood ratio of $(X_1,\dots,X_T)$ relative to $\mu = 0$ is
+\[
+\frac{p_{zv,\Sigma}(X_1,\dots,X_T)}{p_{0,\Sigma}(X_1,\dots,X_T)}
+= \exp\!\left(\sum_{t=1}^T (zv)^\top \Sigma^{-1} X_t - \frac{T}{2}(zv)^\top \Sigma^{-1}(zv)\right)
+= \exp\!\left(T z (S_1 - S_2) - \frac{T d z^2}{2}\right),
+\]
+because $v^\top \Sigma^{-1} X_t = a^\top X_t = X_{t,1} - X_{t,2}$ and $v^\top \Sigma^{-1} v = d$. Since the auxiliary variable $\xi$ has parameter-free law independent of $X_{1:T}$, $\E_{zv,\Sigma}[W] = F(z)$ for all $z \in \R$, where $F(z)$ is defined in \eqref{eq:F_entire}.
+
+For any compact set $K \subset \C$, put $M := \max_{z \in K} |\operatorname{Re}(z)|$ and $C_K := \max_{z \in K} |e^{-Tdz^2/2}|$ (both finite). For every $z = x + iy \in K$ and $s \in \R$, the bound $e^{T x s} \le e^{T M s} + e^{-T M s}$ gives
+\[
+\left|W \exp\!\left(T z (S_1 - S_2) - \frac{T d z^2}{2}\right)\right|
+\le C_K |W| \big(e^{T M (S_1 - S_2)} + e^{-T M (S_1 - S_2)}\big).
+\]
+The $\E_0$-expectation of the right-hand side is $C_K e^{T d M^2/2}(\E_{Mv,\Sigma}[|W|] + \E_{-Mv,\Sigma}[|W|]) < \infty$ by hypothesis. Hence $F$ is well-defined and continuous on $\C$ by the dominated convergence theorem. For any closed triangle $\Gamma \subset \C$, Fubini's theorem permits interchanging $\oint_\Gamma$ and $\E_0$, and since $z \mapsto \exp(T z (S_1 - S_2) - T d z^2/2)$ is entire, $\oint_\Gamma F(z)\,dz = 0$. By Morera's theorem, $F$ is entire on $\C$.
+
+At $z = it$ ($t \in \R$), $|e^{iTt(S_1-S_2)}| = 1$ and $e^{-Td(it)^2/2} = e^{Tdt^2/2}$, giving $|F(it)| \le \E_0[|W|] e^{Tdt^2/2}$. Moreover, putting $Y := S_1 - S_2 \sim \mathcal{N}(0, d/T)$ under $\E_0$ and $h(y) := \E_0[W \mid Y = y]\, f_Y(y)$, we have $\int_\R |h(y)|\,dy \le \E_0[|W|] < \infty$, so $e^{-Tdt^2/2} F(it) = \int_\R h(y) e^{iTty}\,dy \to 0$ as $|t| \to \infty$ by the Riemann--Lebesgue lemma. \hfill$\square$
+
+\subsection{Proof of Lemma~\ref{lem:stein_facet}}
+\label{app:stein_facet}
+
+Let $f_B(x)$ be the density of $B \sim \mathcal{N}_N(\mu, \Sigma/L)$. Then $(x-\mu) f_B(x) = -L^{-1}\Sigma \nabla f_B(x)$, so
+\[
+\E_{\mu,\Sigma}[w_V(B)^\top (B - \mu)]
+= -\frac{1}{L}\int_{\R^N} (\Sigma w_V(x))^\top \nabla f_B(x)\,dx.
+\]
+Remove from $\R^N$ the finite union of tie hyperplanes $H_{ik} := \{x \in \R^N : x_i = x_k\}$ ($i < k$ in $V$). The complement is a finite disjoint union of open convex polyhedral rank chambers $\{\Omega_\pi\}$, on each of which $w_V(x) \equiv w_\pi$ is constant. For any radius $\rho > 0$, apply the divergence theorem on the bounded Lipschitz domain $\Omega_\pi \cap B_\rho(0)$ to the smooth vector field $x \mapsto f_B(x)\Sigma w_\pi$ (whose divergence is $(\Sigma w_\pi)^\top \nabla f_B(x)$):
+\[
+-\frac{1}{L}\int_{\Omega_\pi \cap B_\rho(0)} (\Sigma w_\pi)^\top \nabla f_B(x)\,dx
+= -\frac{1}{L}\int_{\partial(\Omega_\pi \cap B_\rho(0))} (\Sigma w_\pi)^\top \nu_{\mathrm{out}}(x)\, f_B(x)\,d\mathcal{H}^{N-1}(x).
+\]
+Because $w_\pi$ is bounded and $f_B$ decays exponentially as $\|x\|_2 \to \infty$, the integral over $\partial B_\rho(0) \cap \Omega_\pi$ vanishes as $\rho \to \infty$. Summing over all chambers $\Omega_\pi$, intersections of two or more distinct tie hyperplanes have codimension at least $2$ and hence $\mathcal{H}^{N-1}$-measure zero, so only the open codimension-$1$ faces lying in a single hyperplane $H_{ik}$ ($i < k$ in $V$) remain.
+
+Each such face separates a chamber $\Omega^+$ (where $x_i > x_k$) from an adjacent chamber $\Omega^-$ (where $x_i < x_k$) sharing the exact same ordering among all other pairs. Let $\nu_{ik} := (e_i - e_k)/\sqrt{2}$ be the unit normal pointing from $\Omega^-$ into $\Omega^+$; then $\nu_{\mathrm{out}} = +\nu_{ik}$ on $\Omega^-$ and $\nu_{\mathrm{out}} = -\nu_{ik}$ on $\Omega^+$. The net contribution of this face is
+\[
+-\frac{1}{L}\int_{\text{face}} \big(\Sigma(w_{\Omega^-} - w_{\Omega^+})\big)^\top \nu_{ik}\, f_B(x)\,d\mathcal{H}^{N-1}(x)
+= \frac{1}{L}\int_{\text{face}} \big(\Sigma(w_{\Omega^+} - w_{\Omega^-})\big)^\top \nu_{ik}\, f_B(x)\,d\mathcal{H}^{N-1}(x).
+\]
+If the number of indices $m \in V \setminus \{i,k\}$ with $x_m > x_i = x_k$ is different from $r - 1$, then $\topr(x_V)$ is unchanged across the face, so $w_{\Omega^+} - w_{\Omega^-} = 0$. If that number equals $r - 1$ (i.e., $\chi_{V,ik}(x) = 1$), then $i$ replaces $k$ in $\topr(x_V)$ upon crossing from $\Omega^-$ to $\Omega^+$, so $w_{\Omega^+} - w_{\Omega^-} = (e_i - e_k)/r$, and
+\[
+\big(\Sigma(w_{\Omega^+} - w_{\Omega^-})\big)^\top \nu_{ik}
+= \frac{(e_i - e_k)^\top \Sigma (e_i - e_k)}{r\sqrt{2}}
+= \frac{d_{ik}}{r\sqrt{2}}.
+\]
+Summing over all exposed faces on $H_{ik}$ gives
+\[
+\E_{\mu,\Sigma}[w_V(B)^\top (B - \mu)]
+= \frac{1}{L}\sum_{\substack{i,k \in V \\ i < k}} \frac{d_{ik}}{r\sqrt{2}} \int_{H_{ik}} \chi_{V,ik}(x)\, f_B(x)\,d\mathcal{H}^{N-1}(x).
+\]
+Finally, consider the linear map $\phi(x) = x_i - x_k$ with $\|\nabla \phi\|_2 = \sqrt{2}$. By the coarea formula (or orthogonal change of coordinates with $u = (x_i - x_k)/\sqrt{2}$ and $y = x_i - x_k = \sqrt{2}\,u$), for any nonnegative measurable $h$,
+\[
+\int_{\R^N} h(x) f_B(x)\,dx
+= \int_{-\infty}^{\infty} \left(\frac{1}{\sqrt{2}}\int_{\{x_i - x_k = y\}} h(x) f_B(x)\,d\mathcal{H}^{N-1}(x)\right) dy.
+\]
+Identifying the integrand as $f_{B_i - B_k}^{\mu}(y)\,\E_{\mu,\Sigma}[h(B) \mid B_i - B_k = y]$ and evaluating continuously at $y = 0$ (justified by nondegeneracy of $B$ on $H_{ik}$) gives
+\[
+\int_{H_{ik}} \chi_{V,ik}(x)\, f_B(x)\,d\mathcal{H}^{N-1}(x) = \sqrt{2}\,\calF_{V,ik}^{\mu}(1).
+\]
+Substituting this identity cancels $\sqrt{2}$ and gives
+\[
+\E_{\mu,\Sigma}[w_V(B)^\top B] - g_V(\mu,\Sigma)
+= \frac{1}{rL}\sum_{\substack{i,k \in V \\ i < k}} d_{ik}\,\calF_{V,ik}^{\mu}(1),
+\]
+proving \eqref{eq:stein_facet}. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:outer_ray}}
+\label{app:outer_ray}
+
+Applying Lemma~\ref{lem:entire_bound} to the bounded indicator $\ind\{\topK(A) = V\}$ with $A \sim \mathcal{N}_N(\mu, \Sigma/q)$ (replacing $T$ by $q$) shows that $p_V(zv,\Sigma) = \E_0[\ind\{\topK(A) = V\}\exp(qz(A_1 - A_2) - qdz^2/2)]$ is entire and satisfies $|p_V(itv,\Sigma)| \le e^{qdt^2/2}$ for all $t \in \R$ and all $V \in \calC$.
+
+Now fix $V \in \calC$ with $\{1,2\} \subseteq V$. Since $K < N$, $V^c = \{1,\dots,N\}\setminus V \subseteq \{3,\dots,N\}$ is nonempty. Under $\mu = 0$, condition on $A_{-12} = (A_3,\dots,A_N) = u \in \R^{N-2}$. Both $M(u) := \max_{j \notin V} u_j$ and the event $E_V := \bigcap_{j \in V\setminus\{1,2\}}\{A_j > M\}$ are determined by $A_{-12}$. Up to a probability-zero tie set, $\{\topK(A) = V\} = \{A_1 - M > 0,\, A_2 - M > 0\} \cap E_V$. Conditional on $A_{-12} = u$, the pair $(A_1, A_2)$ is bivariate normal with mean $m(u) = \Sigma_{12,-12}\Sigma_{-12,-12}^{-1} u$ and Schur-complement covariance
+\[
+\Gamma := q^{-1}\big(\Sigma_{12,12} - \Sigma_{12,-12}\Sigma_{-12,-12}^{-1}\Sigma_{-12,12}\big) \succ 0,
+\]
+which does not depend on $u$. Letting $\phi_\Gamma$ be the centered bivariate normal density with covariance $\Gamma$ and $\alpha(u) := m(u) - M(u)\mathbf{1}_2 \in \R^2$, the conditional density of $(X,Y) := (A_1 - M, A_2 - M)$ given $A_{-12} = u$ is $f_u(x,y) = \phi_\Gamma(x - \alpha_1(u),\, y - \alpha_2(u))$. Because $A_1 - A_2 = X - Y$,
+\[
+e^{-qdt^2/2}\, p_V(itv,\Sigma) = \E_0\big[\ind_{E_V} I_{A_{-12}}(t)\big],
+\qquad
+I_u(t) := \int_0^\infty \int_0^\infty e^{iqt(x-y)} f_u(x,y)\,dx\,dy.
+\]
+
+For fixed $u$ and $t \neq 0$, integrating by parts in $x$ via $e^{iqtx} = (iqt)^{-1}\partial_x e^{iqtx}$ and $\lim_{x\to\infty} f_u(x,y) = 0$ gives
+\[
+\int_0^\infty e^{iqtx} f_u(x,y)\,dx
+= -\frac{f_u(0,y)}{iqt} - \frac{1}{iqt}\int_0^\infty e^{iqtx}\partial_x f_u(x,y)\,dx.
+\]
+Multiply by $e^{-iqty}$ and integrate over $y \in [0,\infty)$ (Fubini applies because $\partial_x f_u \in L^1(\R^2)$), integrating by parts in $y$ via $e^{-iqty} = -(iqt)^{-1}\partial_y e^{-iqty}$. Since $-(iqt)^{-2} = +(qt)^{-2}$, we obtain the exact identity
+\begin{align}
+(qt)^2 I_u(t)
+&= f_u(0,0)
+ + \int_0^\infty e^{-iqty}\partial_y f_u(0,y)\,dy
+ + \int_0^\infty e^{iqtx}\partial_x f_u(x,0)\,dx \nonumber\\
+&\quad + \int_0^\infty \int_0^\infty e^{iqt(x-y)}\partial_{xy} f_u(x,y)\,dx\,dy.
+\label{eq:ibp_quadrant}
+\end{align}
+We verify uniform bounds in $u$ for all four terms on the right-hand side of \eqref{eq:ibp_quadrant}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item $0 < f_u(0,0) \le (2\pi\sqrt{\det\Gamma})^{-1}$.
+\item Factor $\phi_\Gamma(s,w) = \phi_1(s)\,\phi_{2\mid 1}(w \mid s)$, where $\phi_1$ is the $\mathcal{N}(0,\Gamma_{11})$ density and $\phi_{2\mid 1}(\cdot \mid s)$ is normal with constant variance $\gamma_{2\mid 1}^2 = \Gamma_{22} - \Gamma_{12}^2/\Gamma_{11} = \det\Gamma/\Gamma_{11} > 0$. Then
+\[
+\left|\int_0^\infty e^{-iqty}\partial_y f_u(0,y)\,dy\right|
+\le \int_\R |\partial_w \phi_\Gamma(-\alpha_1(u), w)|\,dw
+= \phi_1(-\alpha_1(u))\,\frac{2\phi(0)}{\gamma_{2\mid 1}}
+\le \frac{1}{\pi\sqrt{\det\Gamma}}.
+\]
+\item By symmetry, $\left|\int_0^\infty e^{iqtx}\partial_x f_u(x,0)\,dx\right| \le (\pi\sqrt{\det\Gamma})^{-1}$.
+\item $\left|\int_0^\infty\int_0^\infty e^{iqt(x-y)}\partial_{xy} f_u(x,y)\,dx\,dy\right| \le \iint_{\R^2} |\partial_{xy}\phi_\Gamma(s,w)|\,ds\,dw < \infty$, a constant independent of $u$ since $\partial_{xy}\phi_\Gamma$ is a quadratic polynomial times $\phi_\Gamma$.
+\end{enumerate}
+For each fixed $u$, the two one-dimensional boundary integrals vanish as $|t|\to\infty$ by the Riemann--Lebesgue lemma, and the two-dimensional integral vanishes by changing variables $(s_1,s_2) = (x-y, x+y)$, integrating out $s_2$ via Fubini, and applying the one-dimensional Riemann--Lebesgue lemma in $s_1$. Therefore $(qt)^2 I_u(t) \to f_u(0,0)$ pointwise in $u$ while staying uniformly bounded by a finite constant independent of $(u,t)$. Dominated convergence yields
+\[
+\lim_{|t|\to\infty} (qt)^2 e^{-qdt^2/2}\, p_V(itv,\Sigma) = \E_0\big[\ind_{E_V} f_{A_{-12}}(0,0)\big] =: c_V.
+\]
+Finally, $E_V$ is a nonempty open cone in $\R^{N-2}$ (e.g., set $u_j = 1$ for $j \in V\setminus\{1,2\}$ and $u_j = 0$ for $j \notin V$; or $E_V = \R^{N-2}$ when $K=2$), $A_{-12}$ has a strictly positive Gaussian density on $\R^{N-2}$, and $f_u(0,0) > 0$ for all $u$. Hence $c_V > 0$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:inner_ray}}
+\label{app:inner_ray}
+
+\paragraph{Part (i): $\{1,2\} \subseteq V$.}
+For every $x \in \R^N$ and real $z \in \R$, the density of $B \sim \mathcal{N}_N(zv, \Sigma/L)$ satisfies the exact pointwise identity $f_{B,zv}(x) = f_{B,0}(x)\exp(Lz(x_1 - x_2) - Ldz^2/2)$. In particular, this identity holds pointwise on every tie hyperplane $H_{ik} = \{x_i = x_k\}$, so by the coarea representation in Appendix~\ref{app:stein_facet},
+\[
+\calF_{V,ik}^{zv}(1)
+= \frac{1}{\sqrt{2}} e^{-Ldz^2/2} \int_{H_{ik}} \chi_{V,ik}(x) e^{Lz(x_1 - x_2)} f_{B,0}(x)\,d\mathcal{H}^{N-1}(x)
+= e^{-Ldz^2/2}\,\calF_{V,ik}^{0}\!\left(e^{Lz(B_1 - B_2)}\right)
+\]
+for all $z \in \R$. Because $f_{B,0}|_{H_{ik}}$ is proportional to a nondegenerate $(N-1)$-dimensional Gaussian density on $H_{ik}$, $\int_{H_{ik}} e^{LM|x_1 - x_2|} f_{B,0}(x)\,d\mathcal{H}^{N-1}(x) < \infty$ for every $M > 0$. By Fubini and Morera, both $\E_{zv}[w_V(B)^\top B] = e^{-Ldz^2/2}\E_0[w_V(B)^\top B\, e^{Lz(B_1 - B_2)}]$ (integrable since $|w_V(B)^\top B| \le 2\|B\|_\infty$) and each $\calF_{V,ik}^{zv}(1)$ extend to entire functions on $\C$. By Lemma~\ref{lem:stein_facet} and the identity theorem, for every $t \in \R$,
+\[
+e^{-Ldt^2/2}\, g_V(itv,\Sigma)
+= \E_0\!\left[w_V(B)^\top B\, e^{iLt(B_1 - B_2)}\right]
+ - \frac{1}{rL}\sum_{\substack{i,k \in V \\ i < k}} d_{ik}\, \calF_{V,ik}^{0}\!\left(e^{iLt(B_1 - B_2)}\right).
+\]
+We examine the $|t|\to\infty$ limit of each term:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Full-dimensional term.} Since $w_V(B)^\top B \in L^1(\Prob_0)$ and $Y := B_1 - B_2 \sim \mathcal{N}(0, d/L)$ has a density $f_Y$, the pushforward $y \mapsto \E_0[w_V(B)^\top B \mid Y = y]\, f_Y(y)$ lies in $L^1(\R)$, so $\E_0[w_V(B)^\top B\, e^{iLtY}] \to 0$ by Riemann--Lebesgue.
+\item \emph{Off-target facets $\{i,k\} \neq \{1,2\}$.} Because $\{i,k\} \neq \{1,2\}$, the vectors $e_i - e_k$ and $e_1 - e_2$ are linearly independent. Since $\Sigma \succ 0$, $(B_i - B_k, B_1 - B_2)$ is nondegenerate bivariate Gaussian under $\Prob_0$, so conditional on $B_i - B_k = 0$, $B_1 - B_2$ has a nondegenerate normal density $f_{12\mid ik}(y)$. Hence
+\begin{align*}
+\calF_{V,ik}^{0}\!\left(e^{iLt(B_1 - B_2)}\right)
+&= f_{B_i-B_k}^0(0) \int_\R e^{iLty}\,
+   \E_0[\chi_{V,ik}(B) \mid B_i - B_k = 0,\, B_1 - B_2 = y] \\
+&\qquad\qquad\qquad \times f_{12\mid ik}(y)\,dy \;\longrightarrow\; 0
+\end{align*}
+as $|t| \to \infty$ by Riemann--Lebesgue.
+\item \emph{Target facet $\{i,k\} = \{1,2\}$.} On $\{B_1 - B_2 = 0\}$, $e^{iLt(B_1 - B_2)} \equiv 1$, leaving the constant $-b_V = -(d/(rL))\calF_{V,12}^0(1)$. Under $\Prob_0$, $f_{B_1 - B_2}^0(0) = \sqrt{L/(2\pi d)} > 0$. If $K = 2$, then $r = 1$ and $\chi_{V,12} \equiv 1$. If $K \ge 3$, the $K - 1$ vectors $\{e_1 - e_2\} \cup \{e_m - e_1 : m \in V\setminus\{1,2\}\}$ are linearly independent, so conditional on $B_1 - B_2 = 0$ the $(K-2)$-vector $(B_m - B_1)_{m \in V\setminus\{1,2\}}$ has a strictly positive Gaussian density on $\R^{K-2}$. Since $0 \le r - 1 \le K - 2$, the open union of $\binom{K-2}{r-1} \ge 1$ orthants where exactly $r - 1$ entries are positive has strictly positive probability. Thus $\calF_{V,12}^0(1) > 0$ and $b_V > 0$.
+\end{enumerate}
+This proves \eqref{eq:inner_asymp}.
+
+\paragraph{Part (ii): $\{1,2\} \not\subseteq V$.}
+Since $w_V(B)$ depends only on $B_V \sim \mathcal{N}_K(zv_V, \Sigma_{VV}/L)$ and is supported on $V$, for every $z \in \R$,
+\[
+g_V(zv,\Sigma)
+= z\,\E_{zv_V}\big[w_V(B_V)^\top v_V\big]
+= z\,\E_0\!\left[w_V(B_V)^\top v_V \exp\!\left(L z\, v_V^\top \Sigma_{VV}^{-1} B_V - \frac{L d_V z^2}{2}\right)\right],
+\]
+where $d_V := v_V^\top \Sigma_{VV}^{-1} v_V$. As in Appendix~\ref{app:entire_bound}, this defines an entire function of $z \in \C$. At $z = it$, $|w_V(B_V)^\top v_V| \le \|w_V(B_V)\|_1 \|v_V\|_\infty \le 2\|v_V\|_\infty$, giving \eqref{eq:inner_subexp} with $C_V = 2\|v_V\|_\infty$. To prove $d_V < d$, let $Z \sim \mathcal{N}_N(0,\Sigma)$. Then $\Var(a^\top Z) = d$, $\Cov(Z_V, a^\top Z) = (\Sigma a)_V = v_V$, and $\Cov(Z_V) = \Sigma_{VV}$, so
+\[
+d - d_V
+= \Var(a^\top Z \mid Z_V)
+= a_{V^c}^\top \big(\Sigma_{V^c V^c} - \Sigma_{V^c V}\Sigma_{VV}^{-1}\Sigma_{V V^c}\big) a_{V^c}.
+\]
+Since $\{1,2\} \not\subseteq V$, at least one of $1$ or $2$ lies in $V^c$, so $a_{V^c} \neq 0$. Since $\Sigma \succ 0$, the Schur complement is strictly positive definite, whence $d - d_V > 0$. \hfill$\square$
+
+% =========================================================================
+\section{Complete Proofs for Sufficiency, Completeness, and Exclusions}
+\label{app:sufficiency}
+% =========================================================================
+
+\subsection{Proof of the known-covariance endpoint estimator}
+\label{app:end_known}
+
+Assume $q + L = T$ (so $n = L$, $\lambda = \lambda_* = L/(T-L)$) and fix known $\Sigma \in \Spp$. Let $C_1 \sim \mathcal{N}_N(0,\Sigma)$ be independent of $S$, and set $A = S + b C_1$, $U = S - c C_1$. By \eqref{eq:naive_decomp}, it suffices to prove that for every $V \in \calC$ and $i < k$ in $V$,
+\begin{equation}
+\label{eq:known_target_id}
+\E_S\!\left[f_{V_{ik}\mid S}(0)\, \E_{C_1}\big[a_V(A)\chi_{V,ik}(U) \mid S, V_{ik} = 0\big]\right]
+= \E[a_V(A)]\,\calF_{V,ik}^{\mu}(1),
+\end{equation}
+and that \eqref{eq:psi_end_known} has finite second moment.
+
+For $\epsilon > 0$, put $K_\epsilon(u) := (2\epsilon)^{-1}\ind\{|u| < \epsilon\}$ and consider $J_\epsilon := \E[a_V(A)\chi_{V,ik}(U) K_\epsilon(V_{ik})]$, where $\chi_{V,ik}$ is defined on all of $\R^N$ by \eqref{eq:chi_def} and $V_{ik} = U_i - U_k$. We compute $\lim_{\epsilon\downarrow 0} J_\epsilon$ in two ways.
+
+\emph{First limit (using $A \perp U$).} Independence of $A$ and $U$ yields
+\[
+J_\epsilon = \E[a_V(A)]\,\frac{1}{2\epsilon}\int_{-\epsilon}^{\epsilon} f_{U_i - U_k}^{\mu}(v)\, \E[\chi_{V,ik}(U) \mid U_i - U_k = v]\,dv.
+\]
+For every $m \in V \setminus \{i,k\}$, the contrast vector $e_m - \frac{1}{2}(e_i + e_k)$ is linearly independent of $a_{ik} = e_i - e_k$. Since $\Sigma \succ 0$, conditional on $U_i - U_k = 0$ the random variable $U_m - \frac{1}{2}(U_i + U_k)$ has strictly positive variance, so $\Prob(U_m = \frac{1}{2}(U_i + U_k) \mid U_i - U_k = 0) = 0$. Representing $U$ given $U_i - U_k = v$ as a linear shift in $v$ plus a Gaussian vector independent of $v$, bounded convergence implies that $v \mapsto \E[\chi_{V,ik}(U) \mid U_i - U_k = v]$ is continuous at $v = 0$. Since $f_{U_i-U_k}^{\mu}$ is smooth, $\lim_{\epsilon\downarrow 0} J_\epsilon = \E[a_V(A)]\,\calF_{V,ik}^{\mu}(1)$.
+
+\emph{Second limit (conditioning on $S$).} Conditioning on $S$ gives
+\[
+J_\epsilon = \E_S\!\left[\frac{1}{2\epsilon}\int_{-\epsilon}^{\epsilon} f_{V_{ik}\mid S}(v)\,\E_{C_1}\big[a_V(A)\chi_{V,ik}(U) \mid S, V_{ik} = v\big]\,dv\right].
+\]
+Because $|a_V \chi_{V,ik}| \le 1$ and $f_{V_{ik}\mid S}(v) \le (2\pi c^2 d_{ik})^{-1/2}$ uniformly in $(S, v)$, the bracketed expression is uniformly bounded by the constant $(2\pi c^2 d_{ik})^{-1/2}$. Fix any $S$ such that $S_i \neq S_k$ (which holds for $\Prob_S$-a.e.\ $S$ since $d_{ik} > 0$). Decompose $C_1$ conditional on $(S, V_{ik} = v)$ as
+\[
+C_1^{(v)} = C_1^{\perp} + \frac{(S_i - S_k - v)/c}{d_{ik}}\,\Sigma a_{ik},
+\qquad
+C_1^{\perp} \sim \mathcal{N}_N\!\left(0,\, \Sigma - \frac{\Sigma a_{ik} a_{ik}^\top \Sigma}{d_{ik}}\right).
+\]
+At $v = 0$, every contrast $U_m - \frac{1}{2}(U_i + U_k)$ ($m \in V\setminus\{i,k\}$) and every pair contrast $A_p - A_q$ with $\{p,q\} \neq \{i,k\}$ has strictly positive conditional variance because its contrast vector is linearly independent of $a_{ik}$ and $\Sigma \succ 0$. For the remaining pair $\{p,q\} = \{i,k\}$, the condition $U_i - U_k = 0$ forces $(C_1)_i - (C_1)_k = (S_i - S_k)/c$, whence
+\[
+A_i - A_k = (S_i - S_k) + \frac{b}{c}(S_i - S_k) = (1 + \lambda_*)(S_i - S_k) \neq 0.
+\]
+Thus $a_V(A^{(v)})\chi_{V,ik}(U^{(v)}) \to a_V(A^{(0)})\chi_{V,ik}(U^{(0)})$ almost surely as $v \to 0$. Bounded convergence gives continuity of $v \mapsto f_{V_{ik}\mid S}(v)\,\E_{C_1}[a_V(A)\chi_{V,ik}(U) \mid S, V_{ik}=v]$ at $v = 0$ for a.e.\ $S$, and dominated convergence over $S$ yields \eqref{eq:known_target_id}.
+
+Finally, $|\E_{C_1}[a_V(A)w_V(U)^\top U \mid S]| \le 2(\|S\|_\infty + c\,\E[\|C_1\|_\infty]) \in L^2(\Prob_S)$ and each correction summand in \eqref{eq:psi_end_known} is deterministically bounded by $d_{ik}(2\pi c^2 d_{ik})^{-1/2}/(rL) < \infty$, so $\widehat{\Psi}_{\mathrm{end}}^{\mathrm{known}}(S)$ has finite second moment. \hfill$\square$
+
+\subsection{Proof of the unknown-covariance two-root angular estimator}
+\label{app:end_unknown}
+
+Assume $q + L = T$ and $T \ge 3$. Form $(S, C_1, D)$ via \eqref{eq:helmert} and $(C(\vartheta), D(\vartheta))$ via \eqref{eq:rotation}. Fix $V \in \calC$ and $i < k$ in $V$, and drop the $(i,k)$ subscript on $\gamma, \zeta, R, \phi, x, \vartheta^{\pm}$ for readability. Put $h(\vartheta) := U(\vartheta)_i - U(\vartheta)_k = c(x - R\cos(\vartheta - \phi))$ and $D_{ik}(\vartheta) := D(\vartheta)_i - D(\vartheta)_k = -R\sin(\vartheta - \phi)$. For $\epsilon > 0$, define
+\[
+M_\epsilon := \frac{1}{2\pi}\int_0^{2\pi} D_{ik}(\vartheta)^2\, a_V(A(\vartheta))\,\chi_{V,ik}(U(\vartheta))\, K_\epsilon(h(\vartheta))\,d\vartheta.
+\]
+
+\paragraph{Step 1: Expectation limit.}
+Because $(S, C(\vartheta), D(\vartheta)) \stackrel{d}{=} (S, C_1, D)$ for every $\vartheta \in [0,2\pi)$ and $(A, U, D)$ are mutually independent with $\E[(D_i - D_k)^2] = d_{ik}$, Fubini's theorem gives
+\[
+\E[M_\epsilon]
+= \E\big[(D_i - D_k)^2 a_V(A)\chi_{V,ik}(U) K_\epsilon(U_i - U_k)\big]
+= d_{ik}\,\E[a_V(A)]\,\E[\chi_{V,ik}(U) K_\epsilon(U_i - U_k)].
+\]
+By the first limit in Appendix~\ref{app:end_known}, $\lim_{\epsilon\downarrow 0} \E[M_\epsilon] = d_{ik}\,\E[a_V(A)]\,\calF_{V,ik}^{\mu}(1)$.
+
+\paragraph{Step 2: Uniform integrable (and $L^2$) domination.}
+Since $|a_V \chi_{V,ik}| \le 1$, shifting $\alpha = \vartheta - \phi$ and exploiting symmetry between $[0,\pi]$ and $[-\pi,0]$ yields
+\[
+|M_\epsilon|
+\le \frac{1}{\pi}\int_0^\pi R^2 \sin^2\alpha\, \frac{\ind\{|x - R\cos\alpha| < \epsilon/c\}}{2\epsilon}\,d\alpha.
+\]
+Substitute $y = R\cos\alpha \in [-R, R]$, for which $dy = -R\sin\alpha\,d\alpha$ and $R^2\sin^2\alpha\,d\alpha = \sqrt{R^2 - y^2}\,dy$:
+\[
+|M_\epsilon|
+\le \frac{1}{\pi}\int_{-R}^R \sqrt{R^2 - y^2}\,\frac{\ind\{|x - y| < \epsilon/c\}}{2\epsilon}\,dy
+\le \frac{R}{\pi}\int_\R \frac{\ind\{|x - y| < \epsilon/c\}}{2\epsilon}\,dy
+= \frac{R}{\pi c}.
+\]
+This bound holds pointwise for \emph{every} $\epsilon > 0$ and every $(S, C_1, D)$. Moreover, $\E[R^2] = \E[\gamma^2 + \zeta^2] = 2 d_{ik} < \infty$, so $R/(\pi c) \in L^2$.
+
+\paragraph{Step 3: Almost-sure pathwise limit.}
+Since $(\gamma, \zeta) \sim \mathcal{N}_2(0, d_{ik} I_2)$ is independent of $S_i - S_k \sim \mathcal{N}(\mu_i - \mu_k, d_{ik}/T)$ with $d_{ik} > 0$, we have $\Prob(R = 0) = \Prob(|x| = R) = \Prob(S_i = S_k) = 0$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item On $\{|x| > R\}$, $|h(\vartheta)| \ge c(|x| - R) > 0$ for all $\vartheta$, so $M_\epsilon = 0$ for all $\epsilon < c(|x| - R)$, hence $\lim_{\epsilon\downarrow 0} M_\epsilon = 0$.
+\item On $\{|x| < R\}$, $h(\vartheta) = 0$ has exactly two simple roots $\vartheta^{\pm} = \phi \pm \arccos(x/R) \pmod{2\pi}$, with $|h'(\vartheta^{\pm})| = c R|\sin(\vartheta^{\pm} - \phi)| = c\sqrt{R^2 - x^2} > 0$ and $D_{ik}(\vartheta^{\pm})^2 = R^2 - x^2$. We verify that $\vartheta \mapsto a_V(A(\vartheta))\chi_{V,ik}(U(\vartheta))$ is continuous at both roots for almost every $(S, C_1, D)$ on $\{|x| < R\}$. Condition on $(C_1, D, S_i - S_k)$: this fixes $R$, $\phi$, $x$, the roots $\vartheta^{\pm}$, and both rotated residual vectors $C(\vartheta^{\pm})$. Conditional on $(C_1, D, S_i - S_k)$, every contrast $S_m - S_i$ ($m \in V\setminus\{i,k\}$) and every pair contrast $S_p - S_q$ with $\{p,q\} \neq \{i,k\}$ is Gaussian with strictly positive conditional variance (since $\Sigma \succ 0$ and $e_m - e_i$, $e_p - e_q$ are linearly independent of $e_i - e_k$). Adding the deterministic shifts $-c(C(\vartheta^{\pm})_m - C(\vartheta^{\pm})_i)$ or $+b(C(\vartheta^{\pm})_p - C(\vartheta^{\pm})_q)$ therefore produces zero probability of any tie $U(\vartheta^{\pm})_m = U(\vartheta^{\pm})_i$ (triple tie) or $A(\vartheta^{\pm})_p = A(\vartheta^{\pm})_q$ ($\{p,q\} \neq \{i,k\}$). For $\{p,q\} = \{i,k\}$, $U(\vartheta^{\pm})_i = U(\vartheta^{\pm})_k$ forces $A(\vartheta^{\pm})_i - A(\vartheta^{\pm})_k = (1+\lambda_*)(S_i - S_k) \neq 0$ a.s. Taking a finite union over all $m$ and all pairs $(p,q)$, $a_V(A(\vartheta))\chi_{V,ik}(U(\vartheta))$ is locally constant in a neighborhood of $\vartheta^+$ and $\vartheta^-$ almost surely.
+\end{itemize}
+Applying the change of variables $u = h(\vartheta)$ in disjoint neighborhoods of $\vartheta^+$ and $\vartheta^-$ yields, almost surely,
+\begin{align*}
+\lim_{\epsilon\downarrow 0} M_\epsilon
+&= \frac{\ind\{|x| < R\}}{2\pi}\sum_{\vartheta \in \{\vartheta^+, \vartheta^-\}}
+   \frac{D_{ik}(\vartheta)^2}{|h'(\vartheta)|}\, a_V(A(\vartheta))\chi_{V,ik}(U(\vartheta)) \\
+&= \frac{\sqrt{(R^2 - x^2)_+}}{2\pi c}\sum_{\vartheta \in \{\vartheta^+, \vartheta^-\}}
+   a_V(A(\vartheta))\chi_{V,ik}(U(\vartheta)).
+\end{align*}
+
+\paragraph{Step 4: Dominated convergence, second moment, and nontrigonometric form.}
+By Step~2 and dominated convergence, $\E[\lim_{\epsilon\downarrow 0} M_\epsilon] = \lim_{\epsilon\downarrow 0} \E[M_\epsilon] = d_{ik}\E[a_V(A)]\calF_{V,ik}^{\mu}(1)$. Dividing by $rL$, summing over $i < k$ in $V$ and $V \in \calC$, and subtracting from $\sum_V a_V(A) w_V(U)^\top U$ yields $\E_{\mu,\Sigma}[\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}] = \Psi_{\lambda_*}(\mu,\Sigma)$ by \eqref{eq:naive_decomp}. Every correction summand is bounded in magnitude by $R_{ik}/(\pi c r L) \in L^2$, and the leading term satisfies $|\sum_V a_V(A) w_V(U)^\top U| \le 2C\|U\|_\infty \in L^2$, so $\Var_{\mu,\Sigma}(\widehat{\Psi}_{\mathrm{end}}^{\mathrm{unk}}) < \infty$.
+
+Finally, to verify \eqref{eq:nontrig_crot}, note that $\cos\phi = \gamma/R$, $\sin\phi = \zeta/R$, $\cos(\arccos(x/R)) = x/R$, and $\sin(\arccos(x/R)) = p/R$ with $p = \sqrt{R^2 - x^2}$. Angle addition gives $\cos\vartheta^{\pm} = (\gamma x \mp \zeta p)/R^2$ and $\sin\vartheta^{\pm} = (\zeta x \pm \gamma p)/R^2$; substituting into $C_1\cos\vartheta^{\pm} + D\sin\vartheta^{\pm}$ yields \eqref{eq:nontrig_crot} identically. \hfill$\square$
+
+\subsection{Completeness of the sufficient statistic for arbitrary \texorpdfstring{$T$ and $N$}{T and N}}
+\label{app:completeness}
+
+In the unknown-$(\mu,\Sigma)$ Gaussian family $\{\mathcal{N}_N(\mu,\Sigma)^{\otimes T} : \mu \in \R^N,\, \Sigma \in \Spp\}$, let $T_{\mathrm{suff}}(X) := \big(\sum_{t=1}^T X_t,\, \sum_{t=1}^T X_t X_t^\top\big)$ in $\R^N \times \mathbb{S}^N$, with Euclidean inner product $\langle (u_1, U_2), (\eta_1, H_2) \rangle := u_1^\top \eta_1 + \operatorname{tr}(U_2 H_2)$. The joint density is proportional to $\exp(\langle T_{\mathrm{suff}}(X), (\eta_1, H_2)\rangle)$, with natural parameter $(\eta_1, H_2) = (\Sigma^{-1}\mu,\, -\tfrac{1}{2}\Sigma^{-1})$ ranging over the open set $\Omega := \R^N \times (-\Spp) \subset \R^N \times \mathbb{S}^N$. Let $\nu_0$ be the probability law of $T_{\mathrm{suff}}(X)$ at $\eta_0 = (0, -\tfrac{1}{2}I_N) \in \Omega$. Suppose $h : \R^N \times \mathbb{S}^N \to \R$ satisfies $\E_{\eta}[|h(T_{\mathrm{suff}})|] < \infty$ and $\E_{\eta}[h(T_{\mathrm{suff}})] = 0$ for all $\eta \in \Omega$. Choose $\delta_0 > 0$ so that $\eta_0 + B_{\delta_0}(0) \subset \Omega$. Writing $h = h_+ - h_-$, the finite nonnegative Borel measures $d\nu_\pm(u) := h_\pm(u)\,d\nu_0(u)$ have identical finite Laplace transforms $\int e^{\langle \delta, u\rangle}\,d\nu_+(u) = \int e^{\langle \delta, u\rangle}\,d\nu_-(u)$ for all $\delta \in B_{\delta_0}(0)$. Analytic continuation to the tube $\{\delta + i\omega : \delta \in B_{\delta_0/2}(0),\, \omega \in \R^N \times \mathbb{S}^N\}$ and setting $\delta = 0$ shows that the characteristic functions of $\nu_+$ and $\nu_-$ coincide everywhere on $\R^N \times \mathbb{S}^N$. By uniqueness of Fourier transforms of finite Borel measures, $\nu_+ = \nu_-$, so $h(T_{\mathrm{suff}}) = 0$ $\nu_0$-almost surely (and hence $\Prob_{\mu,\Sigma}$-almost surely for all $(\mu,\Sigma)$). This argument holds whether $T \ge N$ or $T < N$, because $\nu_0$ need not admit a Lebesgue density on $\R^N \times \mathbb{S}^N$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:exclusions}}
+\label{app:exclusions}
+
+\paragraph{(i) Degenerate dimensions.}
+If $K = N$, then $\calC = \{\{1,\dots,N\}\}$, $C = 1$, and $a_V \equiv 0$, so $\Psi_\lambda \equiv 0$. If $r = K$, then for every $V \in \calC$, $\topr(x_V) = V$, so $[w_V(x)]_i = 1/K - 1/K = 0$ for all $i \in V$, whence $g_V \equiv 0$ and $\Psi_\lambda \equiv 0$.
+
+\paragraph{(ii) Rank-one singular covariance.}
+When $\Sigma = \sigma^2 \mathbf{1}_N \mathbf{1}_N^\top$, we may write $X_t = \mu + \sigma Z_t \mathbf{1}_N$ with scalar $Z_t \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,1)$. Then $S = \mu + (\sigma \bar Z)\mathbf{1}_N$ and $B = \mu + (\sigma \bar Z_B)\mathbf{1}_N$, so for every pair $(i,j)$, $S_i - S_j = B_i - B_j = \mu_i - \mu_j$ deterministically. Under any fixed deterministic tie-breaking rule, $\topK(S) = \topK(\mu)$ and $\topr(S_V) = \topr(B_V) = \topr(\mu_V)$ deterministically, so $a_V(S) = \ind\{\topK(\mu) = V\} - C^{-1} = p_V(\mu,\Sigma) - C^{-1}$. Because $\sum_{i=1}^N [w_V(S)]_i = 0$, the common shock cancels in the payoff: $w_V(S)^\top S = w_V(\mu)^\top (\mu + \sigma \bar Z \mathbf{1}_N) = w_V(\mu)^\top \mu = g_V(\mu,\Sigma)$. Thus $\sum_V a_V(S) w_V(S)^\top S = \Psi_0(\mu,\Sigma)$ deterministically.
+
+\paragraph{(iii) One-stage active selection ($1 \le K < N$).}
+If $\lambda > 0$, define $A = S + b C_1$ and $U = S - c C_1$ using auxiliary $C_1 \sim \mathcal{N}_N(0,\Sigma)$ (known $\Sigma$, any $T \ge 1$) or $C_1 = (X_1 - X_2)/\sqrt{2}$ (unknown $\Sigma$, any $T \ge 2$). Then $A \perp U$, $A \sim \mathcal{N}_N(\mu, \Sigma/q)$, and $\E[U] = \mu$, so $w_{\mathrm{top}_K}(A)^\top U$ is an unbiased finite-variance estimator of $\Phi_\lambda(\mu,\Sigma)$.
+
+Conversely, suppose $\lambda = 0$ (so $A = S \sim \mathcal{N}_N(\mu,\Sigma/T)$) and fix known $\Sigma \in \Spp$. Applying Lemma~\ref{lem:stein_facet} with the full universe $V = \{1,\dots,N\}$, inner size $r$ replaced by $K$ ($1 \le K < N$), and $L$ replaced by $T$ gives
+\[
+\Phi_0(\mu,\Sigma)
+= \E_{\mu,\Sigma}\big[w_{\mathrm{top}_K}(S)^\top S\big]
+ - \frac{1}{K T} \sum_{1 \le i < k \le N} d_{ik}\, \calF_{\{1,\dots,N\},ik}^{\mu}(1).
+\]
+Analytically continuing along $\mu = zv$ ($v = \Sigma(e_1 - e_2)$) to $z = it$ by the exact argument of Proposition~\ref{prop:inner_ray}(i) gives
+\[
+\lim_{|t|\to\infty} e^{-Tdt^2/2}\,\Phi_0(itv,\Sigma)
+= -\frac{d}{K T}\,\calF_{\{1,\dots,N\},12}^{0}(1) < 0.
+\]
+If $W \in \mathcal{E}_{\mathrm{known}}(\Sigma)$ were unbiased for $\Phi_0$, then $F(it) = \Phi_0(itv,\Sigma)$, which contradicts the vanishing limit $e^{-Tdt^2/2} F(it) \to 0$ in Lemma~\ref{lem:entire_bound}. Thus no integrable unbiased estimator of $\Phi_0$ exists. \hfill$\square$
+
+% =========================================================================
+\section{Reference Computation and Reproducibility Summary}
+\label{app:oracle}
+% =========================================================================
+
+\subsection{Independent numerical reference methods}
+
+\paragraph{Split-rank randomized QMC.}
+For a fixed $(\mu,\Sigma,N,K,r,T,L,\lambda)$, we draw $12$ independent digital-shifted scrambled Sobol point sets of size $2^{16} = 65{,}536$ in $\R^N$ for Stage~1 (covariance $\Sigma/q$) and $12$ separate scrambled Sobol point sets of size $2^{16}$ for Stage~2 (covariance $\Sigma/L$). For each scramble $j \in \{1,\dots,12\}$, we compute the empirical mean vector $\hat a^{(j)} \in \R^C$ of $a_V(A)$ and the empirical mean vector $\hat g^{(j)} \in \R^C$ of $w_V(B)^\top \mu$ (integrating analytically over $X^{\mathrm{new}}$ via its known mean $\mu$), form $\hat\theta^{(j)} = \sum_V \hat a^{(j)}_V \hat g^{(j)}_V$, and report the average $\bar\theta$ and between-scramble standard error $s_{\hat\theta}/\sqrt{12}$.
+
+\paragraph{Deterministic Gauss--Legendre orthant quadrature.}
+For any Gaussian vector $Y \sim \mathcal{N}_m(\nu, \Omega)$ with $\Omega \succ 0$ and any $k$-subset $W \subset \{1,\dots,m\}$ ($1 \le k < m$), the ranking event $\{\topK(Y) = W\}$ decomposes disjointly according to the largest excluded index $j^* = \arg\max_{j \notin W} Y_j$:
+\[
+\Prob\big(\operatorname{top}_k(Y) = W\big)
+= \sum_{j^* \notin W} \Prob\!\left(\bigcap_{i \in W}\{Y_i - Y_{j^*} > 0\} \cap \bigcap_{j \notin W \cup \{j^*\}}\{Y_{j^*} - Y_j > 0\}\right).
+\]
+Each term is a nondegenerate $(m-1)$-dimensional Gaussian orthant probability $\Prob(A_{j^*} Y > 0)$ with linearly independent contrasts. Standardizing $A_{j^*} Y$, sorting by standardized mean, and taking the lower-triangular Cholesky factor maps the orthant sequentially onto the $(m-2)$-dimensional unit hypercube $[0,1]^{m-2}$ via inverse normal CDF transforms, which is integrated by tensor Gauss--Legendre quadrature at orders $48$, $96$, and $144$. Applying this routine separately to $A$ (for $p_V$) and to each $B_V$ (for inner top-$r$ probabilities, weighted by the known exact active mean differences) yields an independent deterministic reference without random numbers.
+
+\subsection{Hypergeometric rank-weight reduction for the leading term}
+
+To complement \eqref{eq:hypergeom} in Remark~\ref{rem:hypergeom}, let $u_{(1)} > u_{(2)} > \dots > u_{(N)}$ denote the sorted coordinates of $U$ (ties have probability zero). For rank $s \in \{1,\dots,N\}$, there are $s - 1$ larger and $N - s$ smaller coordinates. A $K$-subset $V$ containing the rank-$s$ asset places it inside $\topr(U_V)$ if and only if $V$ selects $j \in \{0,\dots,r-1\}$ of the $s-1$ larger coordinates and $K - 1 - j$ of the $N - s$ smaller coordinates. Hence the uniform-pool control in the leading term simplifies to
+\[
+\binom{N}{K}^{-1}\sum_{V \in \calC} w_V(U)^\top U
+= \sum_{s=1}^N \left[\frac{1}{r}\binom{N}{K}^{-1}
+  \sum_{j=0}^{r-1} \binom{s-1}{j}\binom{N-s}{K-1-j} - \frac{1}{N}\right] u_{(s)},
+\]
+which costs $O(N\log N)$ after sorting $U$ (and $O(N)$ if binomial weights are precomputed).
+
+\subsection{Reproducibility inventory}
+
+All numerical tables and figures in this manuscript are generated from self-contained synthetic Gaussian simulations (Python~3.12.16, \texttt{numpy==2.3.5}, \texttt{scipy==1.17.0}) requiring no external market data:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Baseline four-cell design (Tables~\ref{tab:orig_12rows} and~\ref{tab:paired_risk}, Cells~0--3)}: Recomputed from the 12-row baseline simulation output and deterministic quadrature table, together with exact seeded replay using PCG64 seed \texttt{[20261217, cell, 0]} ($M = 240{,}000$) to compute paired MSE/RMSE standard errors (reproducing baseline means and SDs to $<10^{-15}$).
+\item \emph{Post-review exploratory experiments (Tables~\ref{tab:paired_risk} and~\ref{tab:supp_n5k3}, S1* and S2*)}: Executed with PCG64 seed \texttt{[20261218, case, role]} ($M = 240{,}000$), dual QMC/quadrature references, and $200$-path nontrigonometric checks.
+\item \emph{Pedagogical calculations and timing (Figure~\ref{fig:two_benchmarks}, Section~\ref{sec:scaling})}: Computed analytically via \eqref{eq:three_asset_g} and order-144 quadrature, and benchmarked on $1{,}000$-panel batches.
+\end{enumerate}
+
+\end{document}

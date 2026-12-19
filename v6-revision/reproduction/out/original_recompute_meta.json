@@ -1,0 +1,9 @@
+{
+  "git_head": "3656f1156d966359bbbb95db11139303ca62f74b",
+  "v6_endpoint_csv_sha256": "ae270940bfd4ec6b30a9647f8e128d98a711fc911f8e955fb18aee9e3c137270",
+  "v6_quadrature_csv_sha256": "53c13711236bad99cb8cc3a0be2d173dabfc66d152d3855ee62bfd44af47dfbb",
+  "python_version": "3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]",
+  "numpy_version": "2.3.5",
+  "replay_exact_match": true,
+  "n_cells_corr_higher_rmse": 3
+}
