@@ -1,0 +1,13 @@
+integral (3, 0.3, 1, 2, 1) abs error 9.8918e-06
+integral (3, 1.8, 1, 2, 1) abs error 5.1818e-07
+integral (3, 2, 1, 2, 1) abs error 2.4309e-07
+one-sided endpoint discrepancy 1.3231e-10
+integral (8, 0.3, 3, 3, 2) abs error 9.9572e-07
+integral (8, 4.8, 3, 3, 2) abs error 1.6529e-06
+integral (8, 5, 3, 3, 2) abs error 1.4182e-09
+one-sided endpoint discrepancy 2.2632e-11
+integral (12, 0.3, 2, 3, 1) abs error 6.7429e-06
+integral (12, 9.8, 2, 3, 1) abs error 6.7812e-06
+integral (12, 10, 2, 3, 1) abs error 5.2936e-11
+one-sided endpoint discrepancy 2.9077e-13
+PASS
