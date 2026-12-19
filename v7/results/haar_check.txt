@@ -1,0 +1,10 @@
+C0: min_eigenvalue=0.000225, 200 draws, max_abs_error_bp=2.27374e-13
+C1: min_eigenvalue=0.0005306755516, 200 draws, max_abs_error_bp=2.27374e-13
+C2: min_eigenvalue=0.0005306755516, 200 draws, max_abs_error_bp=1.20792e-13
+C3: min_eigenvalue=0.0002788975073, 200 draws, max_abs_error_bp=1.7053e-13
+S1: min_eigenvalue=0.0002788975073, 200 draws, max_abs_error_bp=4.95604e-13
+S2: min_eigenvalue=0.0005722876942, 200 draws, max_abs_error_bp=1.7053e-13
+Equal: min_eigenvalue=0.0002788975073, 200 draws, max_abs_error_bp=1.42109e-13
+SmallT: min_eigenvalue=0.0002788975073, 200 draws, max_abs_error_bp=1.42109e-13
+Near: min_eigenvalue=0.0025, 200 draws, max_abs_error_bp=4.26326e-14
+Example: min_eigenvalue=0.0025, 200 draws, max_abs_error_bp=4.26326e-14
