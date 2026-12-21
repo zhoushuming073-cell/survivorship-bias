@@ -1,8 +1,10 @@
 # V7 | The price of unbiased evaluation in nested Gaussian rankings
 
-[English working paper](paper/main.pdf) · [中文研究结论](REPORT_ZH.md) · [Independent verdict](round3/verdict.md) · [Failure log](FAILURES.md)
+[English working paper](paper/main.pdf) · [中文研究结论](REPORT_ZH.md) · [Internal review](round3/verdict.md) · [Failure log](FAILURES.md)
 
-The parent is [V6 revision 9d3c255](https://github.com/zhoushuming073-cell/survivorship-bias/tree/9d3c255db87409cfcbf0648d482223350c2f98a3/v6-revision). Branch research/v7-minimax-risk adds only v7/. No upstream release or external referee endorsement is implied. This AI-assisted draft needs author verification. The linked repository in the bibliography should be anonymized according to the eventual journal's rules.
+The parent is [V6 revision 9d3c255](https://github.com/zhoushuming073-cell/survivorship-bias/tree/9d3c255db87409cfcbf0648d482223350c2f98a3/v6-revision). The [original V7 snapshot](https://github.com/zhoushuming073-cell/survivorship-bias/tree/5c8344bb8941e9075d07695138eb4f59706569f4/v7) adds only `v7/`. No upstream release or external referee endorsement is implied. This AI-assisted draft needs author verification. The linked repository in the bibliography should be anonymized according to the eventual journal's rules.
+
+[Project overview](../README.md) · [V6 revised manuscript](../v6-revision/manuscript/main.pdf) · [Version history](../docs/RESEARCH-MAP.md)
 
 ## What to read
 
@@ -53,4 +55,4 @@ The first call averages disjoint full-circle statistics. The second approximates
 
 ## Records
 
-The original repository remains intact. For an audit use git log --oneline -- v7 and git diff --stat 9d3c255 HEAD. All scripts needed to reproduce the V7 tables are under src. V6 derived scalar quadratures are embedded with source attribution. The archive stores design parameters, seeds, counts, estimates and aggregate uncertainties. The millions of simulated temporary draws are regenerated from seeds. See PROTOCOL.md for scope.
+The original repository remains intact. For an audit use `git log --oneline 5c8344b -- v7` and `git diff --stat 9d3c255 5c8344b -- v7`. All scripts needed to reproduce the V7 tables are under src. V6 derived scalar quadratures are embedded with source attribution. The archive stores design parameters, seeds, counts, estimates and aggregate uncertainties. The millions of simulated temporary draws are regenerated from seeds. See [PROTOCOL.md](PROTOCOL.md) for scope.
